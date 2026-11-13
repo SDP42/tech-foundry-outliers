@@ -3,6 +3,7 @@ import type { TrueForge } from '@truefoundry/trueforge-sdk';
 import type { CartographConfig } from '../config';
 import type { Overlay } from '../changeset/overlay';
 import { applyOverlay, summarize } from '../changeset/apply';
+import { recordApplied } from '../changeset/history';
 import { ModelRelay, RelayExhaustedError } from '../trueforge/relay';
 import { runTurn, type PendingCall } from '../trueforge/turnRunner';
 import { retarget, type AgentFile } from '../trueforge/bootstrap';
@@ -23,7 +24,6 @@ export class AgentController {
   private abort?: AbortController;
   private readonly pending = new Map<string, (d: Decision) => void>();
   private sessionId?: string;
-  private undoLast?: () => Promise<boolean>;
 
   constructor(
     private readonly root: string,
@@ -113,13 +113,6 @@ export class AgentController {
     this.pending.delete(id);
   }
 
-  async undo(): Promise<void> {
-    if (!this.undoLast) { void vscode.window.showInformationMessage('Cartograph: nothing to undo.'); return; }
-    const ok = await this.undoLast();
-    this.undoLast = undefined;
-    void vscode.window.showInformationMessage(ok ? 'Cartograph: changeset undone.' : 'Cartograph: undo failed; files are unchanged.');
-  }
-
   /** Approval policy: shadow commands on the allow-list pass; everything else asks the user. */
   private async decide(call: PendingCall): Promise<Decision> {
     const args = (call.args ?? {}) as Record<string, string>;
@@ -134,7 +127,7 @@ export class AgentController {
     const d = await new Promise<Decision>(resolve => this.pending.set(call.toolCallId, resolve));
     if (d.allow && call.toolName === 'submit_changeset') {
       try {
-        this.undoLast = await applyOverlay(this.root, this.overlay);
+        recordApplied('agent changeset', await applyOverlay(this.root, this.overlay));
       } catch (err) {
         this.post({ type: 'approvalResolved', id: call.toolCallId, allow: false });
         return { allow: false, reason: `Apply failed: ${(err as Error).message}` };

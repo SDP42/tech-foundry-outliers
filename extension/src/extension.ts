@@ -10,6 +10,9 @@ import { TrueForgeRest } from './trueforge/rest';
 import { AgentController } from './agent/controller';
 import { AgentPanel } from './views/panel';
 import { Atlas } from './atlas/atlas';
+import { ReviewHub } from './inline/review';
+import { InlineController } from './inline/controller';
+import { undoLastApplied } from './changeset/history';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const folder = vscode.workspace.workspaceFolders?.[0];
@@ -63,6 +66,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   }));
   context.subscriptions.push({ dispose: () => void mcp.close() });
 
+  const hub = new ReviewHub();
+  hub.register(context);
+  const inline = new InlineController(root, client, rest, cfg, relay, overlay, atlas, hub, () => agents?.get('cartograph-inline'));
+
   controller = new AgentController(root, client, rest, cfg, relay, overlay, () => agents?.get('cartograph-agent'), m => panel.post(m));
 
   async function connect(): Promise<void> {
@@ -85,15 +92,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   }
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('cartograph.cancel', () => controller.cancel()),
-    vscode.commands.registerCommand('cartograph.undoChangeset', () => controller.undo()),
+    vscode.commands.registerCommand('cartograph.inlineEdit', () => inline.run()),
+    vscode.commands.registerCommand('cartograph.cancel', () => { if (!inline.cancel()) controller.cancel(); }),
+    vscode.commands.registerCommand('cartograph.undoChangeset', undoLastApplied),
     vscode.commands.registerCommand('cartograph.openSession', openSession),
     vscode.commands.registerCommand('cartograph.reconnect', connect),
   );
-  for (const cmd of ['inlineEdit', 'acceptHunk', 'rejectHunk']) {
-    context.subscriptions.push(vscode.commands.registerCommand(`cartograph.${cmd}`, () =>
-      vscode.window.showInformationMessage(`Cartograph: ${cmd} arrives in the next build.`)));
-  }
 
   const indexAtlas = async () => {
     panel.post({ type: 'atlas', status: 'indexing' });

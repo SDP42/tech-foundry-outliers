@@ -50,6 +50,14 @@
       {
         "command": "cartograph.reconnect",
         "title": "Cartograph: Reconnect to TrueForge"
+      },
+      {
+        "command": "cartograph.applyReview",
+        "title": "Cartograph: Apply Reviewed Hunks"
+      },
+      {
+        "command": "cartograph.discardReview",
+        "title": "Cartograph: Discard Proposed Edit"
       }
     ],
     "keybindings": [
@@ -57,12 +65,24 @@
         "command": "cartograph.inlineEdit",
         "key": "ctrl+shift+i",
         "mac": "cmd+shift+i",
-        "when": "editorTextFocus && editorHasSelection"
+        "when": "editorTextFocus"
       },
       {
         "command": "cartograph.cancel",
         "key": "escape",
         "when": "cartograph.generating"
+      },
+      {
+        "command": "cartograph.applyReview",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "cartograph.reviewing"
+      },
+      {
+        "command": "cartograph.discardReview",
+        "key": "ctrl+shift+backspace",
+        "mac": "cmd+shift+backspace",
+        "when": "cartograph.reviewing"
       }
     ],
     "viewsContainers": {
