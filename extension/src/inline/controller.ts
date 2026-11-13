@@ -10,7 +10,7 @@ import { retarget, type AgentFile } from '../trueforge/bootstrap';
 import type { TrueForgeRest } from '../trueforge/rest';
 import { ReviewHub, type FileReview } from './review';
 import { markReviewed } from './reviewed';
-import { lastCodeBlock, partialStringField } from './partialJson';
+import { partialStringField, proposalFromText } from './partialJson';
 import { buildInlineMessage } from './prompt';
 
 /**
@@ -84,7 +84,7 @@ export class InlineController {
         const agent = model === this.cfg.chain[0] ? { name: file.name } : retarget(file, model);
         try {
           return await runTurn(this.client, this.rest, agent, message, {
-            onText: chunk => { reply += chunk; const code = lastCodeBlock(reply + '\n```'); if (code && !proposed) review.setRegion(code); },
+            onText: chunk => { reply += chunk; const text = proposalFromText(reply + '\n```'); if (text !== undefined && !proposed) review.setRegion(text); },
             onEvent: (_ev, merged) => {
               const call = (merged as { toolCalls?: { function?: { name?: string; arguments?: string } }[] } | undefined)?.toolCalls?.find(c => /propose_edit/.test(c.function?.name ?? ''));
               const partial = call?.function?.arguments && partialStringField(call.function.arguments, 'new_text');
@@ -121,8 +121,8 @@ export class InlineController {
 
       // Models that reply with a code block instead of calling the tool still get a reviewable diff.
       if (!proposed) {
-        const code = lastCodeBlock(reply);
-        if (code) await this.review(review, 'reply', started);
+        const text = proposalFromText(reply);
+        if (text !== undefined) { review.setRegion(text); await this.review(review, 'reply', started); }
         else { await review.discard(); void vscode.window.showInformationMessage(`Cartograph: the model did not propose an edit.${reply ? ' It said: ' + reply.slice(0, 160) : ''}`); }
       }
     } catch (err) {

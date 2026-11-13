@@ -16,7 +16,7 @@ import { runTurn } from '../trueforge/turnRunner';
 import { Atlas } from '../atlas/atlas';
 import { buildInlineMessage } from '../inline/prompt';
 import { markReviewed, takeReviewed } from '../inline/reviewed';
-import { lastCodeBlock, partialStringField } from '../inline/partialJson';
+import { partialStringField, proposalFromText } from '../inline/partialJson';
 
 async function main() {
   const [root, rel, symbol, instruction, flag] = process.argv.slice(2);
@@ -73,7 +73,7 @@ async function main() {
   }, e => log('relay', e.kind, (e as any).reason ?? (e as any).to ?? ''), new AbortController().signal);
 
   console.log();
-  proposal ??= lastCodeBlock(reply);
+  if (!proposal) { proposal = proposalFromText(reply); if (proposal) log('recovered proposal from a text-form tool call / code block'); }
   if (!proposal) { log('NO PROPOSAL. reply:', reply.slice(0, 300)); process.exit(2); }
   const after = [...lines.slice(0, region.start), ...proposal.split('\n'), ...lines.slice(region.end)];
   const hunks = diffLines(lines, after);
