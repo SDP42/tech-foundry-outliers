@@ -37,7 +37,7 @@ export class ModelRelay {
         try {
           return await attempt(model, outer);
         } catch (err) {
-          if (outer.aborted) throw err;
+          if (outer.aborted || (err as { noRelay?: boolean }).noRelay) throw err;
           const reason = `${model}: ${describe(err)}`;
           reasons.push(reason);
           if (i < this.cfg.retriesPerLink) {
