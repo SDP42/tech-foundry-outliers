@@ -73,9 +73,9 @@
     staged(m) { const s = plan.steps.find(s => m.file.endsWith(s.file) || s.file.endsWith(m.file)); if (s) { s.done = true; renderPlan(); } },
     approval({ approval: a }) {
       finishAnswer();
-      const files = a.files?.length ? `<ul class="files">${a.files.map(f => `<li><span class="p">${esc(f.path)}</span>${f.isNew ? '<span class="new">new</span>' : ''}<span class="add">+${f.added}</span><span class="del">−${f.removed}</span></li>`).join('')}</ul>` : '';
-      const title = a.tool === 'submit_changeset' ? `Review changeset · ${a.files?.length ?? 0} file(s)` : `Approve ${esc(a.tool)}?`;
-      const el = add(`<h4>${title}</h4><div>${md(a.summary)}</div>${files}<div class="actions"><button class="primary" data-act="allow" data-id="${esc(a.id)}">${a.tool === 'submit_changeset' ? 'Apply changes' : 'Allow'}</button><button class="secondary" data-act="deny" data-id="${esc(a.id)}">${a.tool === 'submit_changeset' ? 'Discard' : 'Deny'}</button></div>`, 'approval');
+      const files = a.files?.length ? `<ul class="files">${a.files.map(f => `<li><button class="link p" data-act="diff" data-path="${esc(f.path)}" title="Open the per-hunk diff">${esc(f.path)}</button>${f.isNew ? '<span class="new">new</span>' : ''}<span class="add">+${f.added}</span><span class="del">−${f.removed}</span></li>`).join('')}</ul>` : '';
+      const title = a.tool === 'submit_changeset' ? `Review changeset · ${a.files?.length ?? 0} file(s) · accept or reject each hunk in the diffs` : `Approve ${esc(a.tool)}?`;
+      const el = add(`<h4>${title}</h4><div>${md(a.summary)}</div>${files}<div class="actions"><button class="primary" data-act="allow" data-id="${esc(a.id)}">${a.tool === 'submit_changeset' ? 'Apply accepted hunks' : 'Allow'}</button><button class="secondary" data-act="deny" data-id="${esc(a.id)}">${a.tool === 'submit_changeset' ? 'Discard' : 'Deny'}</button></div>`, 'approval');
       el.dataset.id = a.id;
       scroll(true);
     },
@@ -163,6 +163,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'session') vscode.postMessage({ type: 'openSession' });
+    if (b.dataset.act === 'diff') vscode.postMessage({ type: 'openDiff', path: b.dataset.path });
     if (b.dataset.act === 'allow' || b.dataset.act === 'deny') {
       b.parentElement.querySelectorAll('button').forEach(x => (x.disabled = true));
       vscode.postMessage({ type: 'approve', id: b.dataset.id, allow: b.dataset.act === 'allow' });

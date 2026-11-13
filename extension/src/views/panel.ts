@@ -7,6 +7,7 @@ export interface PanelHandlers {
   onCancel(): void;
   onApprove(id: string, allow: boolean, reason?: string): void;
   onOpenSession(): void;
+  onOpenDiff(path: string): void;
   onListFiles(query: string): Promise<string[]>;
   initialState(): HostToPanel;
 }
@@ -42,6 +43,7 @@ export class AgentPanel implements vscode.WebviewViewProvider {
         case 'cancel': this.h.onCancel(); break;
         case 'approve': this.h.onApprove(m.id, m.allow, m.reason); break;
         case 'openSession': this.h.onOpenSession(); break;
+        case 'openDiff': this.h.onOpenDiff(m.path); break;
         case 'listFiles': this.post({ type: 'files', files: await this.h.onListFiles(m.query) }); break;
       }
     });

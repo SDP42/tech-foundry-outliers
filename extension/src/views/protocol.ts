@@ -50,4 +50,5 @@ export type PanelToHost =
   | { type: 'cancel' }
   | { type: 'approve'; id: string; allow: boolean; reason?: string }
   | { type: 'openSession' }
+  | { type: 'openDiff'; path: string }
   | { type: 'listFiles'; query: string };

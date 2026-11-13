@@ -42,6 +42,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     onCancel: () => controller.cancel(),
     onApprove: (id, allow, reason) => controller.answer(id, allow, reason),
     onOpenSession: () => void openSession(),
+    onOpenDiff: rel => void controller.openDiff(rel),
     onListFiles: async q => {
       const uris = await vscode.workspace.findFiles(`**/*${q.replace(/[^\w./-]/g, '')}*`, '{**/node_modules/**,**/.git/**,**/.venv/**,**/dist/**}', 40);
       return uris.map(u => path.relative(root, u.fsPath)).sort((a, b) => a.length - b.length).slice(0, 12);
@@ -54,7 +55,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const atlas = new Atlas(root, rel => overlay.read(rel));
   let mentions: string[] = [];
   const mcp = await startMcpServer(createEditorTools(root, overlay, atlas, {
-    onPlan: steps => panel.post({ type: 'plan', steps }),
+    onPlan: steps => { controller.setPlan(steps); panel.post({ type: 'plan', steps }); },
     onEdit: file => panel.post({ type: 'staged', file }),
     onLedger: pack => panel.post({ type: 'ledger', ledger: {
       query: pack.query, budget: pack.budget, used: pack.used, stats: pack.stats,
@@ -63,6 +64,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     } }),
     mentions: () => mentions,
     budget: () => vscode.workspace.getConfiguration('cartograph').get<number>('contextBudgetTokens', 5500),
+    reviewOutcome: () => controller.reviewOutcome(),
   }));
   context.subscriptions.push({ dispose: () => void mcp.close() });
 
@@ -70,7 +72,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   hub.register(context);
   const inline = new InlineController(root, client, rest, cfg, relay, overlay, atlas, hub, () => agents?.get('cartograph-inline'));
 
-  controller = new AgentController(root, client, rest, cfg, relay, overlay, () => agents?.get('cartograph-agent'), m => panel.post(m));
+  controller = new AgentController(root, client, rest, cfg, relay, overlay, () => agents?.get('cartograph-agent'), m => panel.post(m), hub);
 
   async function connect(): Promise<void> {
     try {
