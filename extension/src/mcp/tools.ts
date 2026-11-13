@@ -4,6 +4,7 @@ import type { EditorTools } from './server';
 import type { Overlay } from '../changeset/overlay';
 import { renderPack, type Atlas, type ContextPack } from '../atlas/atlas';
 import { takeReviewed } from '../inline/reviewed';
+import { runInShadow } from '../changeset/shadow';
 
 export interface ToolEvents {
   onPlan(steps: { file: string; why: string }[]): void;
@@ -12,6 +13,7 @@ export interface ToolEvents {
   /** @mentions from the user's current request, passed into retrieval. */
   mentions(): string[];
   budget(): number;
+  onShadowRun?(command: string, exitCode: number | null, output: string): void;
 }
 
 /**
@@ -90,7 +92,17 @@ export function createEditorTools(root: string, overlay: Overlay, atlas: Atlas, 
       return entries.map(([name, type]) => (type === vscode.FileType.Directory ? `${name}/` : name)).sort().join('\n');
     },
 
-    runCommand: notYet('run_command (shadow worktree)'),
+    async runCommand({ command }) {
+      // Runs on a throwaway copy with every staged edit applied; the user's files are never touched.
+      const edits = overlay.changedFiles().map(f => ({ path: f.path, content: f.after }));
+      const r = await runInShadow(root, edits, command, { timeoutMs: 180_000 });
+      events.onShadowRun?.(command, r.exitCode, r.output);
+      return [
+        `$ ${command}   (shadow copy with ${edits.length} staged file(s); real files untouched)`,
+        `exit code: ${r.timedOut ? 'timed out after 180s' : r.exitCode}  ·  ${(r.ms / 1000).toFixed(1)}s`,
+        r.output,
+      ].join('\n');
+    },
     submitChangeset: notYet('submit_changeset'),
   };
 }
