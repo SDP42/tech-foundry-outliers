@@ -1,4 +1,5 @@
 import * as fs from 'node:fs/promises';
+import * as os from 'node:os';
 import * as path from 'node:path';
 
 export interface ProviderConfig {
@@ -24,16 +25,25 @@ const DEFAULTS: CartographConfig = {
   chain: [],
 };
 
-export async function loadConfig(workspaceRoot: string, relPath: string): Promise<CartographConfig> {
-  try {
-    const raw = JSON.parse(await fs.readFile(path.join(workspaceRoot, relPath), 'utf8'));
+/**
+ * Looks for the model chain config, first match wins:
+ *   1. <workspace>/<relPath>          (per project)
+ *   2. ~/.cartograph/config.json      (per user: keeps keys out of the projects you edit)
+ *   3. extra fallbacks, e.g. the Cartograph repo itself when running from source
+ * Returns the defaults (no models) when none exists; `source` says which file was used.
+ */
+export async function loadConfig(workspaceRoot: string, relPath: string, extra: string[] = []): Promise<CartographConfig & { source?: string }> {
+  const candidates = [path.join(workspaceRoot, relPath), path.join(os.homedir(), '.cartograph', 'config.json'), ...extra];
+  for (const file of candidates) {
+    let raw: Partial<CartographConfig>;
+    try { raw = JSON.parse(await fs.readFile(file, 'utf8')); } catch { continue; }
     return {
       ...DEFAULTS,
       ...raw,
       trueforge: { ...DEFAULTS.trueforge, ...raw.trueforge },
       relay: { ...DEFAULTS.relay, ...raw.relay },
+      source: file,
     };
-  } catch {
-    return DEFAULTS;
   }
+  return DEFAULTS;
 }

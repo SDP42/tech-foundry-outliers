@@ -19,7 +19,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   if (!folder) return;
   const root = folder.uri.fsPath;
   const settings = vscode.workspace.getConfiguration('cartograph');
-  const cfg = await loadConfig(root, settings.get<string>('configPath', 'cartograph.config.json'));
+  const cfg = await loadConfig(root, settings.get<string>('configPath', 'cartograph.config.json'), [path.join(context.extensionPath, '..', 'cartograph.config.json')]);
   cfg.trueforge.baseUrl = settings.get<string>('trueforgeUrl', cfg.trueforge.baseUrl);
 
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
@@ -79,7 +79,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       agents = await bootstrap(rest, cfg, mcp, path.join(context.extensionPath, '..', 'agent'));
       online = 'online';
       status.text = `$(map) Cartograph · ${cfg.chain[0] ?? 'no model configured'}`;
-      status.tooltip = `Relay chain: ${cfg.chain.join(' → ')}`;
+      status.tooltip = `Relay chain: ${cfg.chain.join(' → ')}\nConfig: ${cfg.source ?? 'none found'}`;
     } catch (err) {
       online = 'offline';
       status.text = '$(warning) Cartograph: TrueForge offline';
