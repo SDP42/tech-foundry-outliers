@@ -6,6 +6,7 @@ import { startMcpServer } from './mcp/server';
 import { createEditorTools } from './mcp/tools';
 import { bootstrap, createClient } from './trueforge/bootstrap';
 import { ModelRelay } from './trueforge/relay';
+import { TrueForgeRest } from './trueforge/rest';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const folder = vscode.workspace.workspaceFolders?.[0];
@@ -32,7 +33,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   void relay; // used by inline + agent controllers (next commits)
 
   try {
-    await bootstrap(client, cfg, mcp, path.join(context.extensionPath, '..', 'agent'));
+    await bootstrap(new TrueForgeRest(cfg.trueforge.baseUrl), cfg, mcp, path.join(context.extensionPath, '..', 'agent'));
     status.text = `$(map) Cartograph · ${cfg.chain[0] ?? 'no model configured'}`;
   } catch (err) {
     status.text = '$(warning) Cartograph: TrueForge offline';

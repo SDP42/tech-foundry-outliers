@@ -10,6 +10,7 @@ import { Overlay } from '../changeset/overlay';
 import { startMcpServer, type EditorTools } from '../mcp/server';
 import { bootstrap, createClient } from '../trueforge/bootstrap';
 import { runTurn } from '../trueforge/turnRunner';
+import { TrueForgeRest } from '../trueforge/rest';
 
 async function main() {
   const [root = process.cwd(), message = 'Read README.md and tell me in one sentence what this project is.', agent = 'cartograph-agent'] = process.argv.slice(2);
@@ -35,13 +36,14 @@ async function main() {
   const mcp = await startMcpServer(tools);
   log('MCP server', mcp.url);
   const client = createClient(cfg.trueforge.baseUrl);
-  await bootstrap(client, cfg, mcp, path.join(repo, 'agent'));
+  const rest = new TrueForgeRest(cfg.trueforge.baseUrl);
+  await bootstrap(rest, cfg, mcp, path.join(repo, 'agent'));
   log('bootstrapped: providers', cfg.providers.map(p => p.name), 'chain', cfg.chain);
 
   const ac = new AbortController();
   process.on('SIGINT', () => ac.abort());
   const started = Date.now();
-  const result = await runTurn(client, { name: agent }, message, {
+  const result = await runTurn(client, rest, { name: agent }, message, {
     onText: chunk => process.stdout.write(chunk),
     onEvent: ev => {
       const e = ev as unknown as Record<string, any>;

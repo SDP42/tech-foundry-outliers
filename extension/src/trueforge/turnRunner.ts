@@ -1,4 +1,5 @@
 import { TrueForge, TrueForgeApi, isEventDelta, mergeEventDelta } from '@truefoundry/trueforge-sdk';
+import type { TrueForgeRest } from './rest';
 
 type Ev = TrueForgeApi.TurnStreamingEvent;
 
@@ -31,12 +32,13 @@ export interface TurnResult {
  */
 export async function runTurn(
   client: TrueForge,
-  agent: { name: string } | { spec: Record<string, unknown> },
+  rest: TrueForgeRest,
+  agent: { name: string } | { spec: unknown },
   message: string,
   hooks: TurnHooks,
   opts: { signal: AbortSignal; firstTokenTimeoutMs: number; onSession?(id: string): void },
 ): Promise<TurnResult> {
-  const { data: session } = await client.sessions.create({ agent } as never);
+  const session = { id: await rest.createSession(agent) };
   opts.onSession?.(session.id);
   const cancel = () => void client.sessions.cancel(session.id).catch(() => undefined);
   opts.signal.addEventListener('abort', cancel, { once: true });
