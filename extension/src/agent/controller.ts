@@ -2,11 +2,13 @@ import * as vscode from 'vscode';
 import type { TrueForge } from '@truefoundry/trueforge-sdk';
 import type { CartographConfig } from '../config';
 import type { Overlay } from '../changeset/overlay';
-import { applyOverlay, summarize } from '../changeset/apply';
-import { recordApplied } from '../changeset/history';
+import * as path from 'node:path';
+import { summarize } from '../changeset/apply';
 import { ModelRelay, RelayExhaustedError } from '../trueforge/relay';
-import { runTurn, type PendingCall } from '../trueforge/turnRunner';
-import { retarget, type AgentFile } from '../trueforge/bootstrap';
+import type { PendingCall } from '../trueforge/turnRunner';
+import type { AgentFile } from '../trueforge/bootstrap';
+import { runAgentTask } from './task';
+import type { ReviewHub, ChangesetReview } from '../inline/review';
 import type { TrueForgeRest } from '../trueforge/rest';
 import type { HostToPanel } from '../views/protocol';
 
@@ -24,6 +26,10 @@ export class AgentController {
   private abort?: AbortController;
   private readonly pending = new Map<string, (d: Decision) => void>();
   private sessionId?: string;
+  private plan: { file: string; why: string }[] = [];
+  private submitted = false;
+  private outcome?: string;
+  private changeset?: ChangesetReview;
 
   constructor(
     private readonly root: string,
@@ -34,7 +40,19 @@ export class AgentController {
     private readonly overlay: Overlay,
     private readonly agentFile: () => AgentFile | undefined,
     private readonly post: (m: HostToPanel) => void,
+    private readonly hub: ReviewHub,
   ) {}
+
+  /** Called by the editor tools when the agent declares its plan. */
+  setPlan(steps: { file: string; why: string }[]): void { this.plan = steps; }
+  /** submit_changeset's tool result: what the user did in the review. */
+  reviewOutcome(): string | undefined { return this.outcome; }
+
+  /** Open one file of the pending changeset in the diff editor (from the panel). */
+  async openDiff(rel: string): Promise<void> {
+    const r = this.changeset?.byPath(rel);
+    if (r) await this.hub.show(r, `Cartograph changeset · ${path.basename(rel)} (proposed)`);
+  }
 
   get busy(): boolean { return !!this.abort; }
   get sessionUrl(): string | undefined { return this.sessionId && `${this.cfg.trueforge.baseUrl}/sessions/${this.sessionId}`; }
@@ -50,38 +68,32 @@ export class AgentController {
     const started = Date.now();
     let userAccepted = false; // once the user applies changes, relaying could duplicate work
 
+    this.plan = []; this.submitted = false; this.outcome = undefined;
     try {
-      const result = await this.relay.run(async (model, signal) => {
-        this.overlay.clear(); // a fresh attempt never inherits a failed attempt's edits
-        const agent = model === this.cfg.chain[0] ? { name: file.name } : retarget(file, model);
-        try {
-          return await runTurn(this.client, this.rest, agent, await this.expandMentions(text), {
-            onText: chunk => this.post({ type: 'delta', text: chunk }),
-            onEvent: (ev, merged) => this.forward(ev as never, merged as never),
-            onApproval: async calls => {
-              const out = [];
-              for (const c of calls) {
-                const d = await this.decide(c);
-                if (d.allow && c.toolName === 'submit_changeset') userAccepted = true;
-                out.push({ toolCallId: c.toolCallId, threadId: c.threadId, allow: d.allow, reason: d.reason });
-              }
-              return out;
-            },
-          }, {
-            signal,
-            firstTokenTimeoutMs: this.cfg.relay.firstTokenTimeoutMs,
-            onSession: id => { this.sessionId = id; this.post({ type: 'turnStart', sessionUrl: this.sessionUrl!, model }); },
-          });
-        } catch (err) {
-          if (userAccepted) throw Object.assign(err as Error, { noRelay: true });
-          throw err;
-        }
-      }, e => {
-        if (e.kind === 'backoff') this.post({ type: 'relay', kind: 'backoff', text: `${e.reason} · retrying in ${(e.ms / 1000).toFixed(1)}s` });
-        if (e.kind === 'relayed') this.post({ type: 'relay', kind: 'relayed', text: `${e.from} failed → relayed to ${e.to}` });
-        if (e.kind === 'exhausted') this.post({ type: 'relay', kind: 'exhausted', text: 'Every configured model failed. Your files were not changed.' });
-      }, this.abort.signal);
-
+      const result = await runAgentTask({
+        client: this.client, rest: this.rest, cfg: this.cfg, relay: this.relay, agentFile: file, overlay: this.overlay,
+        request: await this.expandMentions(text), signal: this.abort.signal,
+        submitted: () => this.submitted, plan: () => this.plan,
+        onSession: (id, model) => { this.sessionId = id; this.post({ type: 'turnStart', sessionUrl: this.sessionUrl!, model }); },
+        onNudge: n => this.post({ type: 'relay', kind: 'backoff', text: `The model stopped before submitting. Asking it to finish (reminder ${n}/3)…` }),
+        onRelay: e => {
+          if (e.kind === 'backoff') this.post({ type: 'relay', kind: 'backoff', text: `${e.reason} · retrying in ${(e.ms / 1000).toFixed(1)}s` });
+          if (e.kind === 'relayed') this.post({ type: 'relay', kind: 'relayed', text: `${e.from} failed → relayed to ${e.to}` });
+          if (e.kind === 'exhausted') this.post({ type: 'relay', kind: 'exhausted', text: 'Every configured model failed. Your files were not changed.' });
+        },
+        hooks: {
+          onText: chunk => this.post({ type: 'delta', text: chunk }),
+          onEvent: (ev, merged) => this.forward(ev as never, merged as never),
+          onApproval: async calls => {
+            const out = [];
+            for (const c of calls) {
+              const d = await this.decide(c);
+              out.push({ toolCallId: c.toolCallId, threadId: c.threadId, allow: d.allow, reason: d.reason });
+            }
+            return out;
+          },
+        },
+      });
       const m = result.metrics as { totalTokens?: number; totalCostInUsd?: number } | undefined;
       this.post({ type: 'done', status: 'done', tokens: m?.totalTokens, costUsd: m?.totalCostInUsd, seconds: (Date.now() - started) / 1000 });
     } catch (err) {
@@ -124,18 +136,33 @@ export class AgentController {
       : `${call.toolName}(${JSON.stringify(args).slice(0, 200)})`;
     this.post({ type: 'approval', approval: { id: call.toolCallId, threadId: call.threadId, tool: call.toolName, summary, files } });
 
-    const d = await new Promise<Decision>(resolve => this.pending.set(call.toolCallId, resolve));
-    if (d.allow && call.toolName === 'submit_changeset') {
-      try {
-        recordApplied('agent changeset', await applyOverlay(this.root, this.overlay));
-      } catch (err) {
-        this.post({ type: 'approvalResolved', id: call.toolCallId, allow: false });
-        return { allow: false, reason: `Apply failed: ${(err as Error).message}` };
-      }
+    if (call.toolName !== 'submit_changeset') {
+      const d = await new Promise<Decision>(resolve => this.pending.set(call.toolCallId, resolve));
+      this.post({ type: 'approvalResolved', id: call.toolCallId, allow: d.allow });
+      return d;
     }
-    if (!d.allow && call.toolName === 'submit_changeset') this.overlay.clear();
-    this.post({ type: 'approvalResolved', id: call.toolCallId, allow: d.allow });
-    return d;
+
+    // submit_changeset: every changed file opens in the diff editor with per-hunk Accept/Reject;
+    // Apply (panel button or CodeLens) writes all non-rejected hunks as one undoable edit.
+    this.submitted = true;
+    const changeset = this.hub.openChangeset(this.root, this.overlay.changedFiles());
+    this.changeset = changeset;
+    void changeset.showAll();
+    const fromPanel = new Promise<Decision>(resolve => this.pending.set(call.toolCallId, resolve));
+    void fromPanel.then(d => (d.allow ? changeset.apply() : changeset.discard()));
+    const result = await changeset.done;
+    this.pending.delete(call.toolCallId);
+    this.changeset = undefined;
+    this.overlay.clear();
+    if (result === 'discarded') {
+      this.outcome = 'The user discarded the whole changeset; nothing was written. Stop here.';
+      this.post({ type: 'approvalResolved', id: call.toolCallId, allow: false });
+      return { allow: false, reason: this.outcome };
+    }
+    const perFile = result.files.map(f => `${path.relative(this.root, f.path)}: ${f.applied}/${f.total}`).join(', ');
+    this.outcome = `The user reviewed the changeset hunk by hunk and applied ${result.applied} of ${result.total} hunks (${perFile}). It is saved. Do not make further edits; summarise in one or two sentences.`;
+    this.post({ type: 'approvalResolved', id: call.toolCallId, allow: true });
+    return { allow: true };
   }
 
   private forward(ev: Record<string, any>, merged: Record<string, any> | undefined): void {
