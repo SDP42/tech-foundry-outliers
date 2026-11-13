@@ -1,0 +1,24 @@
+# deps & builds
+node_modules/
+dist/
+out/
+*.vsix
+.vite/
+coverage/
+
+# secrets — never commit real model keys
+.env
+.env.*
+!.env.example
+cartograph.config.json
+!cartograph.config.example.json
+
+# local TrueForge state
+.trueforge/
+*.sqlite
+*.sqlite-journal
+
+# editor / OS
+.DS_Store
+.vscode-test/
+*.log
