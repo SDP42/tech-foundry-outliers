@@ -1,7 +1,7 @@
 {
   "name": "cartograph-monorepo",
   "private": true,
-  "workspaces": ["extension", "site"],
+  "workspaces": ["extension"],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
