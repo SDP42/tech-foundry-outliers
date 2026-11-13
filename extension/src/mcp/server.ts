@@ -126,6 +126,10 @@ export async function startMcpServer(tools: EditorTools): Promise<{ url: string;
   return {
     url: `http://127.0.0.1:${port}/mcp`,
     token,
-    close: () => new Promise(resolve => httpServer.close(() => resolve())),
+    close: () => new Promise(resolve => {
+      httpServer.close(() => resolve());
+      // TrueForge keeps MCP connections alive; without this, close() waits forever.
+      httpServer.closeAllConnections();
+    }),
   };
 }
