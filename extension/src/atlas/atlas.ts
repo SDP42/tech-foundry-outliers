@@ -219,6 +219,12 @@ export class Atlas {
     return `Files changed together with ${file} (${this.cc.commits.get(file)} commits):\n` + ps.map(p => `  ${p.confidence.toFixed(2)}  ${p.file}  (${p.shared} shared commits)`).join('\n');
   }
 
+  /** Test files paired with a source file by name (tests/test_<stem>.py). */
+  pairedTests(file: string): string[] {
+    const stem = path.basename(file).replace(/\.[^.]+$/, '');
+    return this.files.filter(f => new RegExp(`(^|/)tests?/(.*/)?test_${stem}\\.py$`).test(f));
+  }
+
   /** Innermost function/class containing a 1-based line. */
   symbolAt(file: string, line: number): Chunk | undefined {
     return (this.byFile.get(file) ?? [])
