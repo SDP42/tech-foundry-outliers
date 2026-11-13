@@ -17,6 +17,15 @@ export interface ApprovalView {
   files?: { path: string; added: number; removed: number; isNew: boolean }[];
 }
 
+export interface LedgerView {
+  query: string;
+  budget: number;
+  used: number;
+  items: { file: string; tier: 'full' | 'outline' | 'stub'; tokens: number; reasons: { kind: string; label: string }[] }[];
+  nearMisses: { file: string; reasons: { kind: string; label: string }[] }[];
+  stats: { files: number; chunks: number; commits: number; ms: number };
+}
+
 export type HostToPanel =
   | { type: 'state'; model: string; chain: string[]; trueforge: 'online' | 'offline'; busy: boolean }
   | { type: 'user'; text: string }
@@ -27,6 +36,8 @@ export type HostToPanel =
   | { type: 'thread'; threadId: string; title: string; status: 'running' | 'done' | 'error' }
   | { type: 'plan'; steps: { file: string; why: string }[] }
   | { type: 'staged'; file: string }
+  | { type: 'ledger'; ledger: LedgerView }
+  | { type: 'atlas'; status: 'indexing' | 'ready'; files?: number; chunks?: number; commits?: number; ms?: number }
   | { type: 'approval'; approval: ApprovalView }
   | { type: 'approvalResolved'; id: string; allow: boolean }
   | { type: 'relay'; kind: 'backoff' | 'relayed' | 'exhausted'; text: string }
