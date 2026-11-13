@@ -28,7 +28,7 @@ The rules forbid any hosted backend, database or service beyond TrueForge in loc
 
 | # | PDF wording (key phrases) | Full-marks anchor | Our feature | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Select region, keybinding, plain-language instruction, **diff rendered in editor**, accept/reject; copy-paste chat doesn't count | per-hunk accept/reject (A1=10) | Inline controller: ⌘⇧I, scope lock, streaming ghost diff, CodeLens per hunk | ⬜ Day 2 |
+| 1 | Select region, keybinding, plain-language instruction, **diff rendered in editor**, accept/reject; copy-paste chat doesn't count | per-hunk accept/reject (A1=10) | Inline controller: ⌘⇧I, scope lock, diff streams into VS Code's diff editor, CodeLens accept/reject per hunk, shadow-test badge | 🟡 built; needs a stronger model for a clean demo |
 | 2 | Panel; single request drives TrueForge tool loop (read, search, write, **run terminal command**) until done/gives up; **≥3 files without naming them** | discovers & edits ≥3 unprompted (A2=10) | Agent panel + scouts + Atlas | 🟡 panel + Atlas done; needs shadow run_command |
 | 3 | **@file and @symbol** mentions + **automatic retrieval**; use TrueForge context-engineering features | retrieval with **size budget**, strategy stated, **visible in Task B** (B1=15) | Atlas + context_pack + Context Ledger + `@` autocomplete in panel | ✅ Atlas ranks the 3 Task B files top-3 on Flask; Ledger in panel |
 | 4 | Hunk-by-hunk with **visible preview**, accept/reject each; **no silent writes**; **applied change undoable** | per-hunk + working undo **shown on screen** (B2=10) | Changeset review + atomic apply + Undo changeset | ⬜ Day 4 |
@@ -54,7 +54,7 @@ These are features we have not seen in Cline, Continue, Roo or Copilot. Each is 
 | **Plan-drift guard** | The agent must `declare_plan` (files + symbols). Any hunk touching a file or symbol outside the plan is flagged amber "unplanned" in review | Directly answers "it rewrote a function I didn't ask it to touch" | B2, A2 |
 | **Phantom-symbol guard** | Before review, every name a hunk introduces or calls is checked against the Atlas symbol table + Python builtins; unknown names get a red "phantom?" chip | Directly answers "it confidently edits a symbol that does not exist" | B2, B1 |
 | **Baton-pass relay** | On fallback, the next model receives the original request **plus** the context pack and declared plan from the failed attempt, so it resumes instead of restarting | Other tools just retry; this keeps the work | B3 |
-| **Shadow verification** | Paired tests (Atlas test↔source map) run automatically in the shadow worktree before review, even if the agent forgot; badge per file | Tests run on proposed code without touching disk | A2, B2 |
+| **Shadow verification** ✅ | Paired tests (Atlas test↔source map) run automatically in a shadow copy before review; badge above the diff. Caught llama3.1's broken Task A proposal (5 failed) | Tests run on proposed code without touching disk | A2, B2 |
 | **Blast-radius preview** | Review shows callers of every changed function (from the reference graph): "3 call sites, 2 covered by tests" | Shows impact before you accept | B2, B1 |
 | **Review memory** | When you reject a hunk, an optional one-line reason is saved to `.cartograph/rules.md` and injected into future runs as house rules | The agent learns from your reviews, locally | B4 |
 | **Budget dial** | Slider in the Ledger; drag it and watch items climb or fall down the granularity ladder live | Makes the retrieval strategy tangible on video | B1 |
