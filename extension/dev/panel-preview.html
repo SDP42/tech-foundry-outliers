@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Dev-only: preview the agent panel in a browser. Fakes the VS Code host and replays a scripted run.
+     Serve the extension/ folder (python3 -m http.server -d extension 5179) and open /dev/panel-preview.html -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel preview</title>
+<style>
+  :root { --vscode-foreground:#cccccc; --vscode-descriptionForeground:#9d9d9d; --vscode-sideBar-background:#181818; --vscode-editorWidget-background:#202020;
+    --vscode-widget-border:#2b2b2b; --vscode-font-family:-apple-system,BlinkMacSystemFont,sans-serif; --vscode-editor-font-family:Menlo,monospace;
+    --vscode-button-background:#0078d4; --vscode-button-foreground:#fff; --vscode-button-hoverBackground:#026ec1; --vscode-button-secondaryBackground:#313131;
+    --vscode-button-secondaryForeground:#ccc; --vscode-input-background:#313131; --vscode-input-foreground:#ccc; --vscode-input-border:#3c3c3c; --vscode-focusBorder:#0078d4;
+    --vscode-textLink-foreground:#4daafc; --vscode-textCodeBlock-background:#2b2b2b; --vscode-list-activeSelectionBackground:#04395e; --vscode-list-activeSelectionForeground:#fff; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; justify-content: center; background: #0e0e0e; }
+  iframe { width: 380px; height: 100%; border: 0; border-left: 1px solid #2b2b2b; border-right: 1px solid #2b2b2b; }
+</style></head>
+<body><iframe id="f"></iframe>
+<script>
+const f = document.getElementById('f');
+const css = getComputedStyle(document.documentElement);
+const vars = [...document.styleSheets[0].cssRules[0].style].map(k => `${k}:${css.getPropertyValue(k)}`).join(';');
+f.srcdoc = `<!doctype html><html style="${vars}"><head><link rel="stylesheet" href="${location.origin}/media/panel.css"></head><body>
+  <div class="head"><span id="dot" class="dot" data-online="offline"></span><span id="model" class="model">connecting…</span><span class="spacer"></span><button class="link" data-act="session">Session ↗</button></div>
+  <div id="feed"><div class="empty"><div class="mark">◈</div><h3>Cartograph</h3><p>Describe a change. The agent maps the repo, finds the files, stages every edit for your review, and never writes without you.</p>
+    <button class="ex" data-act="example">Add a built-in CLI command flask config that prints the app config as JSON, masking secrets.</button></div></div>
+  <div class="composer"><div id="mentions" class="mentions"></div><div class="box-wrap"><textarea id="input" rows="2" placeholder="Ask Cartograph to change something…"></textarea>
+  <div class="row"><span id="hint" class="hint"></span><button id="send" class="primary">Send</button></div></div></div>
+  <script>window.acquireVsCodeApi = () => ({ postMessage: m => parent.postMessage({ fromPanel: m }, '*') });<\/script>
+  <script src="${location.origin}/media/panel.js"><\/script></body></html>`;
+
+const post = m => f.contentWindow.postMessage(m, '*');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const files = ['src/flask/cli.py', 'src/flask/config.py', 'tests/test_cli.py', 'docs/cli.rst', 'src/flask/app.py'];
+
+async function scripted(text) {
+  post({ type: 'user', text });
+  await wait(300); post({ type: 'turnStart', sessionUrl: '#', model: 'ollama/llama3-1-8b' });
+  const call = (id, name, args, threadId = 'main') => post({ type: 'toolCall', call: { id, name, args: JSON.stringify(args), threadId } });
+  await wait(400); call('c1', 'context_pack', { query: 'flask config CLI command', budget_tokens: 12000 });
+  await wait(700); post({ type: 'toolResult', id: 'c1', result: 'src/flask/cli.py  [symbol, bm25]  4120 tok\ntests/test_cli.py [test-pair, co-change .81] 2960 tok\ndocs/cli.rst [doc-pair, co-change .64] 1880 tok', isError: false });
+  await wait(300); call('c2', 'declare_plan', { steps: [] });
+  post({ type: 'plan', steps: [{ file: 'src/flask/cli.py', why: 'add config_command and register it' }, { file: 'tests/test_cli.py', why: 'cover masking' }, { file: 'docs/cli.rst', why: 'document the command' }] });
+  post({ type: 'toolResult', id: 'c2', result: 'Plan recorded (3 steps).', isError: false });
+  await wait(300); post({ type: 'thread', threadId: 't1', title: 'find where built-in commands are registered', status: 'running' });
+  call('s1', 'search_code', { query: 'add_command', mode: 'lexical' }, 't1');
+  await wait(600); post({ type: 'toolResult', id: 's1', result: 'src/flask/cli.py:1080: cli.add_command(run_command)', isError: false }); post({ type: 'thread', threadId: 't1', status: 'done' });
+  for (const [i, file] of ['src/flask/cli.py', 'tests/test_cli.py', 'docs/cli.rst'].entries()) {
+    await wait(450); call('e' + i, 'propose_edit', { path: file, old_text: '…', new_text: '…' });
+    await wait(350); post({ type: 'toolResult', id: 'e' + i, result: `Staged edit to ${file} for review.`, isError: false }); post({ type: 'staged', file });
+  }
+  await wait(300); call('r1', 'run_command', { command: 'pytest tests/test_cli.py -q' });
+  await wait(700); post({ type: 'toolResult', id: 'r1', result: '62 passed in 1.9s', isError: false });
+  for (const w of 'All three changes are staged and the CLI tests pass in the shadow copy. Added `flask config`, which prints the configuration as JSON with **secret-like keys masked**.'.split(/(?<= )/)) { post({ type: 'delta', text: w }); await wait(35); }
+  await wait(200); call('a1', 'submit_changeset', { summary: 'Add flask config command' });
+  post({ type: 'approval', approval: { id: 'a1', threadId: 'main', tool: 'submit_changeset', summary: 'Add `flask config` command with masking, a test, and docs.', files: [{ path: 'src/flask/cli.py', added: 24, removed: 0, isNew: false }, { path: 'tests/test_cli.py', added: 18, removed: 0, isNew: false }, { path: 'docs/cli.rst', added: 12, removed: 0, isNew: false }] } });
+}
+
+addEventListener('message', async e => {
+  const m = e.data?.fromPanel; if (!m) return;
+  if (m.type === 'ready') post({ type: 'state', model: 'ollama/llama3-1-8b', chain: ['ollama/llama3-1-8b', 'groq/llama-3-3-70b'], trueforge: 'online', busy: false });
+  if (m.type === 'send') scripted(m.text);
+  if (m.type === 'listFiles') post({ type: 'files', files: files.filter(x => x.includes(m.query)) });
+  if (m.type === 'approve') { await wait(300); post({ type: 'approvalResolved', id: m.id, allow: m.allow }); post({ type: 'toolResult', id: 'a1', result: 'ok', isError: false }); await wait(200); post({ type: 'done', status: 'done', tokens: 18420, seconds: 41.2 }); }
+  if (m.type === 'cancel') post({ type: 'done', status: 'cancelled', text: 'Stopped. Nothing was written to your files.', seconds: 3.1 });
+});
+</script></body></html>
