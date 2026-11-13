@@ -1,0 +1,11 @@
+{
+  "name": "cartograph-monorepo",
+  "private": true,
+  "workspaces": ["extension", "site"],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "trueforge": "./scripts/start-trueforge.sh"
+  },
+  "engines": { "node": ">=22.14" }
+}

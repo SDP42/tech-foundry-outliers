@@ -1,0 +1,47 @@
+{
+  "name": "cartograph",
+  "displayName": "Cartograph",
+  "description": "Maps your repo before it touches it. A reviewable, resilient coding agent on TrueForge.",
+  "version": "0.1.0",
+  "publisher": "outliers",
+  "license": "MIT",
+  "private": true,
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["AI", "Programming Languages"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "cartograph.inlineEdit", "title": "Cartograph: Inline Edit Selection" },
+      { "command": "cartograph.cancel", "title": "Cartograph: Cancel Running Generation" },
+      { "command": "cartograph.acceptHunk", "title": "Cartograph: Accept Hunk" },
+      { "command": "cartograph.rejectHunk", "title": "Cartograph: Reject Hunk" },
+      { "command": "cartograph.undoChangeset", "title": "Cartograph: Undo Last Applied Changeset" },
+      { "command": "cartograph.openSession", "title": "Cartograph: Open Session in TrueForge" },
+      { "command": "cartograph.reindex", "title": "Cartograph: Rebuild Repo Atlas" }
+    ],
+    "keybindings": [
+      { "command": "cartograph.inlineEdit", "key": "ctrl+shift+i", "mac": "cmd+shift+i", "when": "editorTextFocus && editorHasSelection" },
+      { "command": "cartograph.cancel", "key": "escape", "when": "cartograph.generating" }
+    ],
+    "viewsContainers": {
+      "activitybar": [{ "id": "cartograph", "title": "Cartograph", "icon": "media/icon.svg" }]
+    },
+    "views": {
+      "cartograph": [{ "type": "webview", "id": "cartograph.panel", "name": "Agent" }]
+    },
+    "configuration": {
+      "title": "Cartograph",
+      "properties": {
+        "cartograph.trueforgeUrl": { "type": "string", "default": "http://localhost:8790", "description": "TrueForge server URL (local mode)." },
+        "cartograph.configPath": { "type": "string", "default": "cartograph.config.json", "description": "Model chain config, relative to the workspace root." },
+        "cartograph.contextBudgetTokens": { "type": "number", "default": 12000, "description": "Token budget for automatic context packs." }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit"
+  }
+}
