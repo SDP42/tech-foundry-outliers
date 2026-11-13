@@ -47,6 +47,8 @@ VS Code extension ──(HTTP API + TS SDK)──▶ TrueForge (localhost:8790) 
 | Client hangs after `turn.done` | TrueForge keeps MCP HTTP connections alive; `server.close()` waited forever | `closeAllConnections()` on shutdown |
 | Long SSE turns cut off | SDK default timeout is 60 s | `timeoutInSeconds: 900` |
 | `llama3.1:8b` writes the tool call as JSON *text* instead of calling the tool | Small local models often skip native tool calling | Cartograph recovers the proposal from text-form tool calls or code blocks and still shows a reviewable diff |
+| `Headers Timeout Error` with Gemini | *Model* calls have their own timeout, `MODEL_HTTP_HEADERS_TIMEOUT_MS` (default 20 s), separate from the outbound one; thinking models can exceed it | Launcher sets it to 120 s |
+| `503 This model is currently experiencing high demand` | Google throttles `gemini-flash-latest` at peak times | Chain starts with `gemini-2.5-flash`; the relay moves to the next link automatically |
 | Tests "pass" but ignore our edit | Anaconda ships its own `flask`; `pytest` from the repo root imports that, not `src/` | Shadow runs put the copy's `src/` first on `PYTHONPATH`; for the demo use a venv with `pip install -e .` |
 
 ## Verified live (13 Nov 2026)
