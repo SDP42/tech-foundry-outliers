@@ -11,12 +11,45 @@
   },
   "providers": [
     {
+      "type": "google-gemini",
+      "auth": {
+        "api_key": "YOUR_GEMINI_KEY"
+      },
+      "models": [
+        {
+          "name": "gemini-2-5-flash",
+          "model_id": "gemini-2.5-flash",
+          "properties": {
+            "context_length": 1048576,
+            "max_output_tokens": 65536
+          }
+        },
+        {
+          "name": "gemini-flash-latest",
+          "model_id": "gemini-flash-latest",
+          "properties": {
+            "context_length": 1048576,
+            "max_output_tokens": 65536
+          }
+        }
+      ]
+    },
+    {
       "name": "groq",
       "type": "custom",
       "base_url": "https://api.groq.com/openai/v1",
-      "auth": { "api_key": "YOUR_GROQ_KEY" },
+      "auth": {
+        "api_key": "YOUR_GROQ_KEY"
+      },
       "models": [
-        { "name": "llama-3-3-70b", "model_id": "llama-3.3-70b-versatile", "properties": { "context_length": 131072, "max_output_tokens": 8192 } }
+        {
+          "name": "llama-3-3-70b",
+          "model_id": "llama-3.3-70b-versatile",
+          "properties": {
+            "context_length": 131072,
+            "max_output_tokens": 8192
+          }
+        }
       ]
     },
     {
@@ -24,9 +57,21 @@
       "type": "custom",
       "base_url": "http://127.0.0.1:11434/v1",
       "models": [
-        { "name": "qwen2-5-coder", "model_id": "qwen2.5-coder:14b", "properties": { "context_length": 32768, "max_output_tokens": 4096 } }
+        {
+          "name": "llama3-1-8b",
+          "model_id": "llama3.1:8b",
+          "properties": {
+            "context_length": 32768,
+            "max_output_tokens": 4096
+          }
+        }
       ]
     }
   ],
-  "chain": ["groq/llama-3-3-70b", "ollama/qwen2-5-coder"]
+  "chain": [
+    "google-gemini/gemini-2-5-flash",
+    "google-gemini/gemini-flash-latest",
+    "groq/llama-3-3-70b",
+    "ollama/llama3-1-8b"
+  ]
 }
