@@ -36,7 +36,7 @@ async function scripted(text) {
   await wait(300); post({ type: 'turnStart', sessionUrl: '#', model: 'ollama/llama3-1-8b' });
   const call = (id, name, args, threadId = 'main') => post({ type: 'toolCall', call: { id, name, args: JSON.stringify(args), threadId } });
   await wait(400); call('c1', 'context_pack', { query: 'flask config CLI command', budget_tokens: 12000 });
-  await wait(700); post({ type: 'toolResult', id: 'c1', result: 'src/flask/cli.py  [symbol, bm25]  4120 tok\ntests/test_cli.py [test-pair, co-change .81] 2960 tok\ndocs/cli.rst [doc-pair, co-change .64] 1880 tok', isError: false });
+  await wait(700); post({ type: 'toolResult', id: 'c1', result: 'src/flask/cli.py  [symbol, bm25]  4120 tok\ntests/test_cli.py [test-pair, co-change .27] 2960 tok\ndocs/cli.rst [doc-pair, co-change .11] 1880 tok', isError: false });
   await wait(300); call('c2', 'declare_plan', { steps: [] });
   post({ type: 'plan', steps: [{ file: 'src/flask/cli.py', why: 'add config_command and register it' }, { file: 'tests/test_cli.py', why: 'cover masking' }, { file: 'docs/cli.rst', why: 'document the command' }] });
   post({ type: 'toolResult', id: 'c2', result: 'Plan recorded (3 steps).', isError: false });

@@ -22,7 +22,7 @@ Flask 3.1.3 is 17,019 lines of Python (measured), roughly 170k tokens; most mode
 
 **Decision: the files a human edits together are the files the agent should find.**
 
-- Git co-change answers "what else changes when `cli.py` changes?" with data instead of guesses: in Flask's history `tests/test_cli.py` and `docs/cli.rst` move with it.
+- Git co-change answers "what else changes when `cli.py` changes?" with data instead of guesses: across 179 commits of Flask history (renames followed), `tests/test_cli.py` co-changes with `cli.py` 27% of the time (rank 2) and `docs/cli.rst` 11% (rank 4).
 - The agent must `declare_plan` (file + reason) before editing; the plan is a live checklist in the panel.
 - **Scout subagents** (TrueForge dynamic subagents) explore in parallel ("where are built-in commands registered?", "where are they tested?", "where are they documented?") and return only paths and line ranges, keeping the main context clean.
 - Edits are **anchored** (exact existing text must match once). A miss returns the nearest real lines, so the model corrects itself instead of inventing code.

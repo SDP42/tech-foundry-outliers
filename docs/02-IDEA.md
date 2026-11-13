@@ -35,7 +35,7 @@ Git co-change is the secret weapon: the files a human always edits *together* ar
 
 ### 2 · Context Ledger — *make the retrieval visible* (B1: 15 pts)
 
-A live panel showing what the model is looking at: items, reason chips (`@mention` · `co-change 0.82` · `test-pair` · `symbol-graph` · `bm25`), token cost vs. a budget bar, and — uniquely — **what was left out** (near misses). This is what turns "automatic retrieval" (10 pts) into "visibly at work in Task B, shows which files it chose and why" (15 pts).
+A live panel showing what the model is looking at: items, reason chips (`@mention` · `co-change 0.27` · `test-pair` · `symbol-graph` · `bm25`), token cost vs. a budget bar, and — uniquely — **what was left out** (near misses). This is what turns "automatic retrieval" (10 pts) into "visibly at work in Task B, shows which files it chose and why" (15 pts).
 
 ### 3 · Shadow Changeset — *every change reviewed before it touches disk*
 
