@@ -5,5 +5,9 @@
 set -euo pipefail
 export OUTBOUND_URL_ALLOWED_HOSTS='["127.0.0.1","localhost"]'
 export PORT="${PORT:-8790}"
+# Local models (Ollama/vLLM) can take well over TrueForge's 5 s default to send the first
+# response header while loading weights or prefilling a long prompt with tool definitions.
+export OUTBOUND_HTTP_HEADERS_TIMEOUT_MS="${OUTBOUND_HTTP_HEADERS_TIMEOUT_MS:-120000}"
+export OUTBOUND_HTTP_BODY_TIMEOUT_MS="${OUTBOUND_HTTP_BODY_TIMEOUT_MS:-300000}"
 echo "▶ TrueForge on http://localhost:${PORT} (loopback allowed for the Cartograph MCP server)"
 exec npx -y @truefoundry/trueforge@latest "$@"
