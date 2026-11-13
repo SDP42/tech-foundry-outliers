@@ -219,6 +219,20 @@ export class Atlas {
     return `Files changed together with ${file} (${this.cc.commits.get(file)} commits):\n` + ps.map(p => `  ${p.confidence.toFixed(2)}  ${p.file}  (${p.shared} shared commits)`).join('\n');
   }
 
+  /** Innermost function/class containing a 1-based line. */
+  symbolAt(file: string, line: number): Chunk | undefined {
+    return (this.byFile.get(file) ?? [])
+      .filter(c => c.kind !== 'module' && c.kind !== 'doc-section' && c.startLine <= line && line <= c.endLine)
+      .sort((a, b) => (a.endLine - a.startLine) - (b.endLine - b.startLine))[0];
+  }
+
+  /** Names of symbols overlapping a 1-based line range. */
+  symbolsIn(file: string, start: number, end: number): string[] {
+    return (this.byFile.get(file) ?? [])
+      .filter(c => c.kind !== 'module' && c.kind !== 'doc-section' && c.startLine <= end && c.endLine >= start)
+      .map(c => c.qualname);
+  }
+
   symbolSearch(name: string): string[] {
     const n = name.toLowerCase();
     return this.chunks.filter(c => c.kind !== 'module' && c.kind !== 'doc-section' && c.qualname.toLowerCase().includes(n))
