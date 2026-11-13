@@ -19,7 +19,7 @@ const f = document.getElementById('f');
 const css = getComputedStyle(document.documentElement);
 const vars = [...document.styleSheets[0].cssRules[0].style].map(k => `${k}:${css.getPropertyValue(k)}`).join(';');
 f.srcdoc = `<!doctype html><html style="${vars}"><head><link rel="stylesheet" href="${location.origin}/media/panel.css"></head><body>
-  <div class="head"><span id="dot" class="dot" data-online="offline"></span><span id="model" class="model">connecting…</span><span class="spacer"></span><button class="link" data-act="session">Session ↗</button></div>
+  <div class="head"><span id="dot" class="dot" data-online="offline"></span><span id="model" class="model">connecting…</span><span id="atlas" class="atlas"></span><span class="spacer"></span><button class="link" data-act="session">Session ↗</button></div>
   <div id="feed"><div class="empty"><div class="mark">◈</div><h3>Cartograph</h3><p>Describe a change. The agent maps the repo, finds the files, stages every edit for your review, and never writes without you.</p>
     <button class="ex" data-act="example">Add a built-in CLI command flask config that prints the app config as JSON, masking secrets.</button></div></div>
   <div class="composer"><div id="mentions" class="mentions"></div><div class="box-wrap"><textarea id="input" rows="2" placeholder="Ask Cartograph to change something…"></textarea>
@@ -36,6 +36,8 @@ async function scripted(text) {
   await wait(300); post({ type: 'turnStart', sessionUrl: '#', model: 'ollama/llama3-1-8b' });
   const call = (id, name, args, threadId = 'main') => post({ type: 'toolCall', call: { id, name, args: JSON.stringify(args), threadId } });
   await wait(400); call('c1', 'context_pack', { query: 'flask config CLI command', budget_tokens: 12000 });
+  const ledger = await fetch('/dev/ledger-fixture.json').then(r => r.json()).catch(() => null);
+  if (ledger) post({ type: 'ledger', ledger });
   await wait(700); post({ type: 'toolResult', id: 'c1', result: 'src/flask/cli.py  [symbol, bm25]  4120 tok\ntests/test_cli.py [test-pair, co-change .27] 2960 tok\ndocs/cli.rst [doc-pair, co-change .11] 1880 tok', isError: false });
   await wait(300); call('c2', 'declare_plan', { steps: [] });
   post({ type: 'plan', steps: [{ file: 'src/flask/cli.py', why: 'add config_command and register it' }, { file: 'tests/test_cli.py', why: 'cover masking' }, { file: 'docs/cli.rst', why: 'document the command' }] });
@@ -56,6 +58,7 @@ async function scripted(text) {
 
 addEventListener('message', async e => {
   const m = e.data?.fromPanel; if (!m) return;
+  if (m.type === 'ready') post({ type: 'atlas', status: 'ready', files: 173, chunks: 2173, commits: 4000, ms: 323 });
   if (m.type === 'ready') post({ type: 'state', model: 'ollama/llama3-1-8b', chain: ['ollama/llama3-1-8b', 'groq/llama-3-3-70b'], trueforge: 'online', busy: false });
   if (m.type === 'send') scripted(m.text);
   if (m.type === 'listFiles') post({ type: 'files', files: files.filter(x => x.includes(m.query)) });
