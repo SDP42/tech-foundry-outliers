@@ -9,6 +9,7 @@ import { ModelRelay } from './trueforge/relay';
 import { TrueForgeRest } from './trueforge/rest';
 import { AgentController } from './agent/controller';
 import { AgentPanel } from './views/panel';
+import { Atlas } from './atlas/atlas';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const folder = vscode.workspace.workspaceFolders?.[0];
@@ -34,7 +35,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   // The panel and controller reference each other through these late-bound closures.
   let controller!: AgentController;
   const panel = new AgentPanel(context.extensionUri, {
-    onSend: text => void controller.send(text),
+    onSend: text => { mentions = [...text.matchAll(/(?:^|\s)@([\w./-]+)/g)].map(m => m[1]); void controller.send(text); },
     onCancel: () => controller.cancel(),
     onApprove: (id, allow, reason) => controller.answer(id, allow, reason),
     onOpenSession: () => void openSession(),
@@ -46,9 +47,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
   context.subscriptions.push(vscode.window.registerWebviewViewProvider(AgentPanel.viewId, panel, { webviewOptions: { retainContextWhenHidden: true } }));
 
-  const mcp = await startMcpServer(createEditorTools(root, overlay, {
+  // Repo Atlas: reads through the overlay so retrieval sees the agent's pending edits.
+  const atlas = new Atlas(root, rel => overlay.read(rel));
+  let mentions: string[] = [];
+  const mcp = await startMcpServer(createEditorTools(root, overlay, atlas, {
     onPlan: steps => panel.post({ type: 'plan', steps }),
     onEdit: file => panel.post({ type: 'staged', file }),
+    onLedger: pack => panel.post({ type: 'ledger', ledger: {
+      query: pack.query, budget: pack.budget, used: pack.used, stats: pack.stats,
+      items: pack.items.map(({ file, tier, tokens, reasons }) => ({ file, tier, tokens, reasons })),
+      nearMisses: pack.nearMisses,
+    } }),
+    mentions: () => mentions,
+    budget: () => vscode.workspace.getConfiguration('cartograph').get<number>('contextBudgetTokens', 12000),
   }));
   context.subscriptions.push({ dispose: () => void mcp.close() });
 
@@ -79,11 +90,23 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('cartograph.openSession', openSession),
     vscode.commands.registerCommand('cartograph.reconnect', connect),
   );
-  for (const cmd of ['inlineEdit', 'acceptHunk', 'rejectHunk', 'reindex']) {
+  for (const cmd of ['inlineEdit', 'acceptHunk', 'rejectHunk']) {
     context.subscriptions.push(vscode.commands.registerCommand(`cartograph.${cmd}`, () =>
       vscode.window.showInformationMessage(`Cartograph: ${cmd} arrives in the next build.`)));
   }
 
+  const indexAtlas = async () => {
+    panel.post({ type: 'atlas', status: 'indexing' });
+    const s = await atlas.build();
+    panel.post({ type: 'atlas', status: 'ready', ...s });
+  };
+  context.subscriptions.push(
+    vscode.commands.registerCommand('cartograph.reindex', indexAtlas),
+    vscode.workspace.onDidSaveTextDocument(doc => {
+      if (doc.uri.fsPath.startsWith(root)) void atlas.update(path.relative(root, doc.uri.fsPath));
+    }),
+  );
+  void indexAtlas();
   await connect();
 }
 
