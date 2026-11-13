@@ -32,3 +32,18 @@ export function lastCodeBlock(text: string): string | undefined {
   const blocks = [...text.matchAll(/```[\w+-]*\n([\s\S]*?)```/g)];
   return blocks.length ? blocks[blocks.length - 1][1].replace(/\n$/, '') : undefined;
 }
+
+/**
+ * Best-effort proposal from a plain-text reply, for models that do not emit real tool calls:
+ * 1. a tool call written out as JSON text ({"name":"propose_edit","parameters":{...,"new_text":"..."}}),
+ * 2. otherwise the last fenced code block.
+ * Works on partial replies too, so the diff can stream either way.
+ */
+export function proposalFromText(reply: string): string | undefined {
+  const at = reply.search(/"new_text"\s*:/);
+  if (at !== -1) {
+    const v = partialStringField(reply.slice(Math.max(0, reply.lastIndexOf('{', at))), 'new_text');
+    if (v !== undefined) return v;
+  }
+  return lastCodeBlock(reply);
+}
