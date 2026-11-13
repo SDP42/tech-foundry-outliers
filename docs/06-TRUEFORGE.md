@@ -46,6 +46,8 @@ VS Code extension ──(HTTP API + TS SDK)──▶ TrueForge (localhost:8790) 
 | `Missing required key "modelId"` from the SDK | TS SDK wants camelCase input; our manifests are in the snake_case wire format | Config calls go through `rest.ts` (plain HTTP, wire format); SDK only for streaming |
 | Client hangs after `turn.done` | TrueForge keeps MCP HTTP connections alive; `server.close()` waited forever | `closeAllConnections()` on shutdown |
 | Long SSE turns cut off | SDK default timeout is 60 s | `timeoutInSeconds: 900` |
+| `llama3.1:8b` writes the tool call as JSON *text* instead of calling the tool | Small local models often skip native tool calling | Cartograph recovers the proposal from text-form tool calls or code blocks and still shows a reviewable diff |
+| Tests "pass" but ignore our edit | Anaconda ships its own `flask`; `pytest` from the repo root imports that, not `src/` | Shadow runs put the copy's `src/` first on `PYTHONPATH`; for the demo use a venv with `pip install -e .` |
 
 ## Verified live (13 Nov 2026)
 
