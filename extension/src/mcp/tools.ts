@@ -19,6 +19,8 @@ export interface ToolEvents {
   reviewOutcome?(): string | undefined;
 }
 
+const MAX_TOOL_CHARS = 23_000;
+const MAX_PACK_TOKENS = 5_500;
 const SKIP = /(^|\/)(node_modules|\.git|dist|\.venv|venv|__pycache__)\//;
 
 /**
@@ -32,9 +34,18 @@ export function createEditorTools(root: string, overlay: Overlay, atlas: Atlas, 
   return {
     async contextPack({ query, budget_tokens }) {
       ensureAtlas();
-      const pack = atlas.pack(query, Math.min(budget_tokens ?? events.budget(), 32000), events.mentions());
+      // TrueForge rejects tool results over 24,000 characters (without a sandbox to offload to), so a
+      // pack is capped at ~5,500 tokens and shrunk further if the rendered text still does not fit.
+      let budget = Math.min(budget_tokens ?? events.budget(), MAX_PACK_TOKENS);
+      let pack = atlas.pack(query, budget, events.mentions());
+      let text = renderPack(pack);
+      while (text.length > MAX_TOOL_CHARS && budget > 1000) {
+        budget = Math.floor(budget * 0.8);
+        pack = atlas.pack(query, budget, events.mentions());
+        text = renderPack(pack);
+      }
       events.onLedger(pack);
-      return renderPack(pack);
+      return text;
     },
 
     async readFile({ path: p, start_line, end_line }) {

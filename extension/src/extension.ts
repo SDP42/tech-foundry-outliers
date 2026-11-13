@@ -62,7 +62,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       nearMisses: pack.nearMisses,
     } }),
     mentions: () => mentions,
-    budget: () => vscode.workspace.getConfiguration('cartograph').get<number>('contextBudgetTokens', 12000),
+    budget: () => vscode.workspace.getConfiguration('cartograph').get<number>('contextBudgetTokens', 5500),
   }));
   context.subscriptions.push({ dispose: () => void mcp.close() });
 
