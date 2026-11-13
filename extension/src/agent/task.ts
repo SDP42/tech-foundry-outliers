@@ -1,0 +1,72 @@
+import type { TrueForge } from '@truefoundry/trueforge-sdk';
+import type { CartographConfig } from '../config';
+import type { Overlay } from '../changeset/overlay';
+import { diffLines } from '../changeset/diff';
+import { ModelRelay, type RelayEvent } from '../trueforge/relay';
+import { runTurn, type TurnHooks, type TurnResult } from '../trueforge/turnRunner';
+import { retarget, type AgentFile } from '../trueforge/bootstrap';
+import type { TrueForgeRest } from '../trueforge/rest';
+
+export interface AgentTaskOptions {
+  client: TrueForge;
+  rest: TrueForgeRest;
+  cfg: CartographConfig;
+  relay: ModelRelay;
+  agentFile: AgentFile;
+  overlay: Overlay;
+  request: string;
+  hooks: TurnHooks;
+  signal: AbortSignal;
+  /** true once the user has answered a submit_changeset approval */
+  submitted(): boolean;
+  plan(): { file: string; why: string }[];
+  onSession?(id: string, model: string): void;
+  onRelay?(e: RelayEvent): void;
+  onNudge?(n: number, message: string): void;
+  maxNudges?: number;
+}
+
+/**
+ * Runs one agent-mode request to completion:
+ *  - outside: the Model Relay (a failed model is replaced by the next link; the overlay is reset),
+ *  - inside: "nudge to finish": if a turn ends without submit_changeset, a follow-up turn in the
+ *    same TrueForge session tells the agent what is staged and what is missing. Models that stop
+ *    early (empty final message after tool calls) still finish the task.
+ */
+export async function runAgentTask(o: AgentTaskOptions): Promise<TurnResult & { turns: number; model: string }> {
+  return o.relay.run(async (model, signal) => {
+    o.overlay.clear();
+    const agent = model === o.cfg.chain[0] ? { name: o.agentFile.name } : retarget(o.agentFile, model);
+    const opts = { signal, firstTokenTimeoutMs: o.cfg.relay.firstTokenTimeoutMs, onSession: (id: string) => o.onSession?.(id, model) };
+    let result = await runTurn(o.client, o.rest, agent, o.request, o.hooks, opts);
+    let turns = 1;
+    for (let n = 1; n <= (o.maxNudges ?? 3) && !o.submitted() && !signal.aborted; n++) {
+      const message = continuation(o.request, o.overlay, o.plan(), n);
+      o.onNudge?.(n, message);
+      result = await runTurn(o.client, o.rest, agent, message, o.hooks, { ...opts, sessionId: result.sessionId, onSession: undefined });
+      turns++;
+    }
+    return { ...result, turns, model };
+  }, e => o.onRelay?.(e), o.signal);
+}
+
+function continuation(request: string, overlay: Overlay, plan: { file: string; why: string }[], n: number): string {
+  const staged = overlay.changedFiles().map(f => {
+    const h = diffLines((f.before ?? '').split('\n'), f.after.split('\n'));
+    return `${f.path} (${f.before === null ? 'new, ' : ''}+${h.reduce((a, x) => a + x.newLines.length, 0)} −${h.reduce((a, x) => a + x.oldLines.length, 0)})`;
+  });
+  const stagedSet = new Set(overlay.changedFiles().map(f => f.path));
+  const open = plan.filter(s => !stagedSet.has(s.file));
+  return [
+    `You stopped before finishing (reminder ${n}). The task is complete only after you call submit_changeset.`,
+    '',
+    `Original request: ${request}`,
+    '',
+    `Staged so far: ${staged.length ? staged.join(', ') : 'nothing yet'}.`,
+    plan.length
+      ? (open.length ? `Planned but not yet edited: ${open.map(s => `${s.file} (${s.why})`).join('; ')}.` : 'Every planned file has a staged edit.')
+      : 'You have not declared a plan: call declare_plan first with every file the request needs (code, tests, docs).',
+    '',
+    'Continue now: make every remaining edit with propose_edit (re-read files before editing), run the relevant tests with run_command, fix failures, then call submit_changeset with a short summary.',
+  ].join('\n');
+}
