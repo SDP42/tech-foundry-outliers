@@ -15,7 +15,10 @@
       : p.split(/\n{2,}/).map(par => par.trim() ? `<p>${par.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>')}</p>` : '').join('')).join('');
   }
   const add = (html, cls) => { const el = document.createElement('div'); if (cls) el.className = cls; el.innerHTML = html; (turnEl || feed).appendChild(el); scroll(); return el; };
-  const scroll = () => { if (feed.scrollHeight - feed.scrollTop - feed.clientHeight < 160) feed.scrollTop = feed.scrollHeight; };
+  // Follow the bottom unless the user scrolled up to read; approvals always come into view.
+  let stick = true;
+  feed.addEventListener('scroll', () => { stick = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 48; });
+  const scroll = force => { if (stick || force) { feed.scrollTop = feed.scrollHeight; stick = true; } };
   function shortArgs(name, raw) {
     let a; try { a = JSON.parse(raw || '{}'); } catch { return raw; }
     return a.path ?? a.query ?? a.command ?? a.name ?? a.summary ?? (a.steps ? `${a.steps.length} steps` : Object.values(a)[0] ?? '');
@@ -74,6 +77,7 @@
       const title = a.tool === 'submit_changeset' ? `Review changeset · ${a.files?.length ?? 0} file(s)` : `Approve ${esc(a.tool)}?`;
       const el = add(`<h4>${title}</h4><div>${md(a.summary)}</div>${files}<div class="actions"><button class="primary" data-act="allow" data-id="${esc(a.id)}">${a.tool === 'submit_changeset' ? 'Apply changes' : 'Allow'}</button><button class="secondary" data-act="deny" data-id="${esc(a.id)}">${a.tool === 'submit_changeset' ? 'Discard' : 'Deny'}</button></div>`, 'approval');
       el.dataset.id = a.id;
+      scroll(true);
     },
     approvalResolved(m) {
       const el = [...feed.querySelectorAll('.approval')].find(e => e.dataset.id === m.id); if (!el) return;
