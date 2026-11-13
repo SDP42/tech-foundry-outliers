@@ -57,7 +57,7 @@ export class AgentPanel implements vscode.WebviewViewProvider {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${css}"></head>
 <body>
-  <div class="head"><span id="dot" class="dot" data-online="offline"></span><span id="model" class="model">connecting…</span><span class="spacer"></span><button class="link" data-act="session" title="Open the last run in TrueForge">Session ↗</button></div>
+  <div class="head"><span id="dot" class="dot" data-online="offline"></span><span id="model" class="model">connecting…</span><span id="atlas" class="atlas"></span><span class="spacer"></span><button class="link" data-act="session" title="Open the last run in TrueForge">Session ↗</button></div>
   <div id="feed">
     <div class="empty"><div class="mark">◈</div><h3>Cartograph</h3><p>Describe a change. The agent maps the repo, finds the files, stages every edit for your review, and never writes without you.</p>
       <button class="ex" data-act="example">Add a built-in CLI command flask config that prints the app config as JSON, masking secrets.</button>

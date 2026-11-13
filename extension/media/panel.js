@@ -94,6 +94,27 @@
       turnEl = null; setBusy(false);
     },
     files(m) { renderMentions(m.files); },
+    atlas(m) {
+      const el = document.getElementById('atlas');
+      el.textContent = m.status === 'indexing' ? 'Atlas: indexing…' : `Atlas: ${m.files} files · ${m.chunks} symbols · ${m.commits} commits`;
+      el.title = m.status === 'ready' ? `Indexed in ${m.ms} ms` : '';
+    },
+    ledger({ ledger: l }) {
+      finishAnswer();
+      const pct = Math.min(100, Math.round(l.used / l.budget * 100));
+      const tierName = { full: 'full code', outline: 'signatures', stub: 'path only' };
+      const row = it => `<li class="t-${it.tier}"><span class="tier" title="${tierName[it.tier]}">${it.tier === 'full' ? '■' : it.tier === 'outline' ? '◧' : '□'}</span><span class="p mono">${esc(it.file)}</span><span class="tok mono">${it.tokens.toLocaleString()}</span><span class="chips">${it.reasons.map(r => `<b class="k-${esc(r.kind)}">${esc(r.label)}</b>`).join('')}</span></li>`;
+      const top = l.items.slice(0, 5).map(row).join('');
+      const rest = l.items.slice(5, 14);
+      const stubs = Math.max(0, l.items.length - 14);
+      const more = rest.length ? `<details class="more"><summary>Show ${rest.length} more ranked files${stubs ? ` (+${stubs} path stubs)` : ''}</summary><ul>${rest.map(row).join('')}</ul></details>` : '';
+      const miss = l.nearMisses.length ? `<div class="miss">Left out: ${l.nearMisses.map(n => `<span class="mono">${esc(n.file)}</span>`).join(', ')}</div>` : '';
+      const card = add(`<div class="lh"><span>Context ledger</span><span class="mono">${l.used.toLocaleString()} / ${l.budget.toLocaleString()} tokens</span></div>
+        <div class="lbar"><i></i></div>
+        <div class="lq">“${esc(l.query.slice(0, 120))}${l.query.length > 120 ? '…' : ''}” · searched ${l.stats.files} files, ${l.stats.commits} commits in ${l.stats.ms} ms</div>
+        <ul>${top}</ul>${more}${miss}`, 'ledger');
+      requestAnimationFrame(() => card.querySelector('.lbar i').style.setProperty('width', pct + '%'));
+    },
   };
 
   function renderPlan() {
