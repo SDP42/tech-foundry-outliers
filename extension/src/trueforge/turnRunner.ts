@@ -36,9 +36,9 @@ export async function runTurn(
   agent: { name: string } | { spec: unknown },
   message: string,
   hooks: TurnHooks,
-  opts: { signal: AbortSignal; firstTokenTimeoutMs: number; onSession?(id: string): void },
+  opts: { signal: AbortSignal; firstTokenTimeoutMs: number; onSession?(id: string): void; /** continue an existing session (turns chain automatically) */ sessionId?: string },
 ): Promise<TurnResult> {
-  const session = { id: await rest.createSession(agent) };
+  const session = { id: opts.sessionId ?? await rest.createSession(agent) };
   opts.onSession?.(session.id);
   const cancel = () => void client.sessions.cancel(session.id).catch(() => undefined);
   opts.signal.addEventListener('abort', cancel, { once: true });
