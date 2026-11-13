@@ -10,10 +10,10 @@ import { Overlay } from '../changeset/overlay';
 import { diffLines } from '../changeset/diff';
 import { startMcpServer } from '../mcp/server';
 import { createEditorTools } from '../mcp/tools';
-import { bootstrap, createClient, retarget } from '../trueforge/bootstrap';
+import { bootstrap, createClient } from '../trueforge/bootstrap';
 import { TrueForgeRest } from '../trueforge/rest';
 import { ModelRelay } from '../trueforge/relay';
-import { runTurn } from '../trueforge/turnRunner';
+import { runAgentTask } from '../agent/task';
 import { Atlas } from '../atlas/atlas';
 
 const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;
@@ -32,9 +32,11 @@ async function main() {
   console.log(at(), `atlas: ${astats.files} files, ${astats.chunks} chunks, ${astats.commits} commits (${astats.ms} ms)`);
 
   let outcome: string | undefined;
+  let submitted = false;
+  let plan: { file: string; why: string }[] = [];
   let snapshot: ReturnType<Overlay['changedFiles']> = [];
   const tools = createEditorTools(root, overlay, atlas, {
-    onPlan: steps => { console.log(at(), 'PLAN'); for (const s of steps) console.log('        ☐', s.file, dim('— ' + s.why)); },
+    onPlan: steps => { plan = steps; console.log(at(), 'PLAN'); for (const s of steps) console.log('        ☐', s.file, dim('— ' + s.why)); },
     onEdit: f => console.log(at(), 'staged', f),
     onLedger: p => {
       console.log(at(), `LEDGER ${p.used}/${p.budget} tok · top: ` + p.items.slice(0, 4).map(i => `${i.file} [${i.reasons.map(r => r.kind).join(',')}]`).join(' | '));
@@ -53,11 +55,13 @@ async function main() {
   const calls = new Map<string, { name: string; args: string; thread: string }>();
   let sessionUrl = '';
 
-  const result = await relay.run(async (model, signal) => {
-    console.log(at(), 'model', model);
-    overlay.clear();
-    const agent = model === cfg.chain[0] ? { name: file.name } : retarget(file, model);
-    return runTurn(client, rest, agent, request, {
+  const result = await runAgentTask({
+    client, rest, cfg, relay, agentFile: file, overlay, request, signal: new AbortController().signal,
+    submitted: () => submitted, plan: () => plan,
+    onSession: (id, model) => { sessionUrl = `${cfg.trueforge.baseUrl}/sessions/${id}`; console.log(at(), 'model', model, '· session', sessionUrl); },
+    onRelay: e => console.log(at(), 'relay', e.kind, (e as any).reason ?? (e as any).to ?? ''),
+    onNudge: n => console.log(at(), `NUDGE ${n}: turn ended without submit_changeset → continuing in the same session`),
+    hooks: {
       onEvent: (ev, merged) => {
         const e = ev as any, m = merged as any;
         for (const c of m?.toolCalls ?? []) calls.set(c.id, { name: c.toolInfo?.name ?? c.function?.name, args: c.function?.arguments ?? '', thread: e.threadId });
@@ -72,6 +76,7 @@ async function main() {
       },
       onApproval: async pending => pending.map(c => {
         if (c.toolName === 'submit_changeset') {
+          submitted = true;
           snapshot = overlay.changedFiles();
           const hunks = snapshot.reduce((n, f) => n + diffLines((f.before ?? '').split('\n'), f.after.split('\n')).length, 0);
           outcome = `User reviewed the changeset: applied ${hunks} of ${hunks} hunks across ${snapshot.length} file(s). Done; do not make further edits.`;
@@ -79,8 +84,9 @@ async function main() {
         } else console.log(at(), `APPROVAL ${c.toolName}(${short(JSON.stringify(c.args), 80)}) → allow`);
         return { toolCallId: c.toolCallId, threadId: c.threadId, allow: true };
       }),
-    }, { signal, firstTokenTimeoutMs: cfg.relay.firstTokenTimeoutMs, onSession: id => { sessionUrl = `${cfg.trueforge.baseUrl}/sessions/${id}`; console.log(at(), 'session', sessionUrl); } });
-  }, e => console.log(at(), 'relay', e.kind, (e as any).reason ?? (e as any).to ?? ''), new AbortController().signal);
+    },
+  });
+  console.log(at(), `finished on ${result.model} after ${result.turns} turn(s)`);
 
   if (!snapshot.length) snapshot = overlay.changedFiles();
   console.log('\n' + at(), `DONE · ${JSON.stringify(result.metrics)}`);
