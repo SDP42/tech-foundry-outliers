@@ -40,7 +40,7 @@
         "enabled": false
       },
       "ask_user_questions": {
-        "enabled": true
+        "enabled": false
       },
       "dynamic_sub_agents": {
         "enabled": true
