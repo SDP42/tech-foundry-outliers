@@ -30,7 +30,7 @@ export async function coChange(root: string, maxCommits = 4000, maxFilesPerCommi
   const empty: CoChange = { commits: new Map(), pairs: new Map(), depth: 0 };
   let stdout: string;
   try {
-    ({ stdout } = await run('git', ['log', '-M', `-n${maxCommits}`, '--format=@', '--name-status'], { cwd: root, maxBuffer: 256 << 20 }));
+    ({ stdout } = await run('git', ['log', '-M', `-n${maxCommits}`, '--format=tformat:@', '--name-status'], { cwd: root, maxBuffer: 256 << 20 }));
   } catch {
     return empty;
   }
