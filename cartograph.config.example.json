@@ -1,0 +1,32 @@
+{
+  "$comment": "Copy to cartograph.config.json (gitignored) and fill in keys. Keys are pushed into TrueForge's model settings; the extension itself never calls a provider.",
+  "trueforge": {
+    "baseUrl": "http://localhost:8790"
+  },
+  "relay": {
+    "firstTokenTimeoutMs": 20000,
+    "retriesPerLink": 1,
+    "backoffMs": 800,
+    "circuitOpenMs": 300000
+  },
+  "providers": [
+    {
+      "name": "groq",
+      "type": "custom",
+      "base_url": "https://api.groq.com/openai/v1",
+      "auth": { "api_key": "YOUR_GROQ_KEY" },
+      "models": [
+        { "name": "llama-3-3-70b", "model_id": "llama-3.3-70b-versatile", "properties": { "context_length": 131072, "max_output_tokens": 8192 } }
+      ]
+    },
+    {
+      "name": "ollama",
+      "type": "custom",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "models": [
+        { "name": "qwen2-5-coder", "model_id": "qwen2.5-coder:14b", "properties": { "context_length": 32768, "max_output_tokens": 4096 } }
+      ]
+    }
+  ],
+  "chain": ["groq/llama-3-3-70b", "ollama/qwen2-5-coder"]
+}
