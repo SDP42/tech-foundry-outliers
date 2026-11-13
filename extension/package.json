@@ -46,6 +46,10 @@
       {
         "command": "cartograph.reindex",
         "title": "Cartograph: Rebuild Repo Atlas"
+      },
+      {
+        "command": "cartograph.reconnect",
+        "title": "Cartograph: Reconnect to TrueForge"
       }
     ],
     "keybindings": [
