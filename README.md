@@ -10,6 +10,7 @@
 3. [Architecture](docs/03-ARCHITECTURE.md): how the extension, TrueForge and the MCP tools fit together
 4. [Roadmap](docs/04-ROADMAP.md): the plan to the 20 Nov deadline
 5. [Feature map](docs/05-FEATURES.md): every PDF requirement mapped to a feature, plus our differentiators
+6. [How we use TrueForge](docs/06-TRUEFORGE.md): endpoints, harness features, and the gotchas we fixed running it live
 
 ## Tech stack
 
