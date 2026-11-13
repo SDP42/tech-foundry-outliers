@@ -12,6 +12,7 @@ import { ReviewHub, type FileReview } from './review';
 import { markReviewed } from './reviewed';
 import { partialStringField, proposalFromText } from './partialJson';
 import { buildInlineMessage } from './prompt';
+import { runInShadow, pytestSummary } from '../changeset/shadow';
 
 /**
  * Task A: select → ⌘⇧I → instruction → streamed diff in the editor → per-hunk accept/reject.
@@ -144,6 +145,7 @@ export class InlineController {
   private async review(review: FileReview, model: string, started: number): Promise<string> {
     review.streaming = false;
     this.hub.changed(review);
+    void this.verify(review);
     this.setStatus(`$(diff) Review ${review.hunks.length} hunk(s) · ${short(model)} · ${((Date.now() - started) / 1000).toFixed(1)}s`);
     const outcome = await Promise.race([
       review.done,
@@ -152,6 +154,30 @@ export class InlineController {
     if (outcome === 'discarded') { await review.discard(); return 'User rejected every hunk; the file is unchanged. Do not retry.'; }
     void vscode.window.showInformationMessage(`Cartograph: applied ${outcome.applied} of ${outcome.total} hunk(s) to ${review.file}. Undo with ⌘Z or "Cartograph: Undo Last Applied Changeset".`);
     return `User reviewed the edit in the editor: applied ${outcome.applied} of ${outcome.total} hunks${outcome.rejected ? `, rejected ${outcome.rejected}` : ''}. It is already saved; do not retry.`;
+  }
+
+  /**
+   * Shadow verification: run the tests paired with this file (filtered to the edited symbols) on a
+   * throwaway copy that has the proposal applied. Never blocks the review; the badge updates when done.
+   */
+  private async verify(review: FileReview): Promise<void> {
+    const rel = path.relative(this.root, review.uri.fsPath);
+    const tests = rel.endsWith('.py') && this.atlas.ready ? this.atlas.pairedTests(rel) : [];
+    if (!tests.length || !review.hunks.length) { review.verdict = { state: 'none', text: '' }; return; }
+    const names = this.atlas.symbolsIn(rel, review.region.start + 1, review.region.end).map(n => n.split('.').pop()!).filter(n => /^\w+$/.test(n));
+    const python = vscode.workspace.getConfiguration('cartograph').get<string>('pythonCommand', 'python3');
+    const filter = names.length ? ` -k "${names.join(' or ')}"` : '';
+    const cmd = `${python} -m pytest ${tests.join(' ')} -q -p no:cacheprovider${filter}`;
+    review.verdict = { state: 'running', text: `Running ${path.basename(tests[0])}${filter ? ` (${names.join(', ')})` : ''} in shadow…` };
+    this.hub.changed(review);
+    const r = await runInShadow(this.root, [{ path: rel, content: review.proposedText() }], cmd, { timeoutMs: 90_000 });
+    lastShadowOutput = `$ ${cmd}\n\n${r.output}`;
+    const summary = pytestSummary(r.output) ?? (r.timedOut ? 'timed out' : `exit ${r.exitCode}`);
+    const noTests = /no tests ran|deselected/.test(summary) && !/passed|failed/.test(summary);
+    review.verdict = noTests ? { state: 'none', text: '' }
+      : r.exitCode === 0 ? { state: 'pass', text: `Shadow tests: ${summary}` }
+      : { state: 'fail', text: `Shadow tests: ${summary}. Review carefully` };
+    this.hub.changed(review);
   }
 
   private regionFor(editor: vscode.TextEditor): { start: number; end: number } {
@@ -175,3 +201,8 @@ export class InlineController {
 }
 
 const short = (m: string) => m.split('/').pop() ?? m;
+
+let lastShadowOutput = 'No shadow run yet.';
+export function showShadowOutput(): void {
+  void vscode.workspace.openTextDocument({ content: lastShadowOutput, language: 'log' }).then(d => vscode.window.showTextDocument(d, { preview: true }));
+}

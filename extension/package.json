@@ -58,6 +58,10 @@
       {
         "command": "cartograph.discardReview",
         "title": "Cartograph: Discard Proposed Edit"
+      },
+      {
+        "command": "cartograph.showShadowOutput",
+        "title": "Cartograph: Show Last Shadow Test Output"
       }
     ],
     "keybindings": [
@@ -120,6 +124,11 @@
           "type": "number",
           "default": 12000,
           "description": "Token budget for automatic context packs."
+        },
+        "cartograph.pythonCommand": {
+          "type": "string",
+          "default": "python3",
+          "description": "Python used for shadow test runs (e.g. .venv/bin/python)."
         }
       }
     }

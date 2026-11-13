@@ -11,7 +11,7 @@ import { AgentController } from './agent/controller';
 import { AgentPanel } from './views/panel';
 import { Atlas } from './atlas/atlas';
 import { ReviewHub } from './inline/review';
-import { InlineController } from './inline/controller';
+import { InlineController, showShadowOutput } from './inline/controller';
 import { undoLastApplied } from './changeset/history';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -95,6 +95,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('cartograph.inlineEdit', () => inline.run()),
     vscode.commands.registerCommand('cartograph.cancel', () => { if (!inline.cancel()) controller.cancel(); }),
     vscode.commands.registerCommand('cartograph.undoChangeset', undoLastApplied),
+    vscode.commands.registerCommand('cartograph.showShadowOutput', showShadowOutput),
     vscode.commands.registerCommand('cartograph.openSession', openSession),
     vscode.commands.registerCommand('cartograph.reconnect', connect),
   );

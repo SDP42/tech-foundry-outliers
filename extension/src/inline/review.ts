@@ -19,6 +19,8 @@ export class FileReview {
   hunks: Hunk[] = [];
   readonly state = new Map<number, HunkState>();
   streaming = true;
+  /** Result of running related tests on the proposal in a shadow copy (shown above the diff). */
+  verdict?: { state: 'running' | 'pass' | 'fail' | 'none'; text: string };
   private readonly lines: string[];
   private resolveDone!: (o: ReviewOutcome) => void;
   readonly done = new Promise<ReviewOutcome>(r => (this.resolveDone = r));
@@ -159,7 +161,12 @@ export class ReviewHub implements vscode.TextDocumentContentProvider, vscode.Cod
       return [new vscode.CodeLens(at(r.region.start), { title: 'No changes proposed · Close', command: 'cartograph.discardReview', arguments: [r.id] })];
     }
     const keep = r.hunks.filter(h => r.state.get(h.id) !== 'rejected').length;
-    const lenses = [
+    const v = r.verdict;
+    const verdictLens = v && v.state !== 'none' ? [new vscode.CodeLens(at(firstLine), {
+      title: v.state === 'running' ? `$(sync~spin) ${v.text}` : v.state === 'pass' ? `$(pass) ${v.text}` : `$(error) ${v.text}`,
+      command: 'cartograph.showShadowOutput', tooltip: 'Tests run on a throwaway copy with this proposal applied. Click for output.',
+    })] : [];
+    const lenses = [...verdictLens,
       new vscode.CodeLens(at(firstLine), { title: `$(check-all) Apply ${keep} of ${r.hunks.length} hunk${r.hunks.length > 1 ? 's' : ''}`, command: 'cartograph.applyReview', arguments: [r.id] }),
       new vscode.CodeLens(at(firstLine), { title: '$(close) Discard all', command: 'cartograph.discardReview', arguments: [r.id] }),
     ];
