@@ -327,9 +327,13 @@ function initMotion() {
 
   // hunks: deal in, then decide
   const htl = gsap.timeline({ scrollTrigger: { trigger: '.hunks', start: 'top 70%' } });
-  htl.from('.hunk', { opacity: 0, y: 80, rotateX: -25, z: -120, duration: 1, stagger: 0.18, ease: 'power3.out' });
-  document.querySelectorAll('.hunk').forEach((h, i) => htl.add(() => h.classList.add('decided'), 1.3 + i * 0.45));
-  htl.from('.shadow-badge', { opacity: 0, scale: 0.9, duration: 0.6, ease: 'back.out(2)' }, '+=0.3');
+  htl.fromTo('.hunk', { opacity: 0, y: 80, rotateX: -25, transformPerspective: 1200 },
+    { opacity: 1, y: 0, rotateX: 0, duration: 1, stagger: 0.18, ease: 'power3.out' });
+  document.querySelectorAll('.hunk').forEach((h, i) => {
+    htl.add(() => h.classList.add('decided'), 1.3 + i * 0.45);
+    if (h.dataset.verdict === 'reject') htl.to(h, { opacity: 0.45, x: 14, scale: 0.98, duration: 0.6, ease: 'power3.out' }, 1.3 + i * 0.45);
+  });
+  htl.fromTo('.shadow-badge', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)' }, '+=0.3');
 
   // relay: packet fails at primary, reroutes through fallback
   const relay = document.querySelector('.relay');
