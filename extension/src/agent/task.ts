@@ -38,16 +38,27 @@ export async function runAgentTask(o: AgentTaskOptions): Promise<TurnResult & { 
     o.overlay.clear();
     const agent = model === o.cfg.chain[0] ? { name: o.agentFile.name } : retarget(o.agentFile, model);
     const opts = { signal, firstTokenTimeoutMs: o.cfg.relay.firstTokenTimeoutMs, onSession: (id: string) => o.onSession?.(id, model) };
-    let result = await runTurn(o.client, o.rest, agent, o.request, o.hooks, opts);
+    let result = guardEmpty(await runTurn(o.client, o.rest, agent, o.request, o.hooks, opts), o.submitted());
     let turns = 1;
     for (let n = 1; n <= (o.maxNudges ?? 3) && !o.submitted() && !signal.aborted; n++) {
       const message = continuation(o.request, o.overlay, o.plan(), n);
       o.onNudge?.(n, message);
-      result = await runTurn(o.client, o.rest, agent, message, o.hooks, { ...opts, sessionId: result.sessionId, onSession: undefined });
+      result = guardEmpty(await runTurn(o.client, o.rest, agent, message, o.hooks, { ...opts, sessionId: result.sessionId, onSession: undefined }), o.submitted());
       turns++;
     }
     return { ...result, turns, model };
   }, e => o.onRelay?.(e), o.signal);
+}
+
+/**
+ * Some models (seen with Gemini 2.5 Flash) end a turn with an empty message and zero output tokens
+ * right after a tool result, and keep doing so. That is a model failure, not a finished task, so it
+ * is raised as an error and the relay moves to the next configured model.
+ */
+function guardEmpty(r: TurnResult, submitted: boolean): TurnResult {
+  const out = (r.metrics as { totalOutputTokens?: number } | undefined)?.totalOutputTokens;
+  if (!submitted && !r.output.trim() && out === 0) throw new Error('Model returned an empty response (0 output tokens)');
+  return r;
 }
 
 function continuation(request: string, overlay: Overlay, plan: { file: string; why: string }[], n: number): string {
