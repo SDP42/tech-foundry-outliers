@@ -15,10 +15,10 @@ The rules forbid any hosted backend, database or service beyond TrueForge in loc
 
 | Requirement (PDF) | Our implementation | Status |
 | --- | --- | --- |
-| Extension is a TrueForge client: sessions + turns via HTTP API or TS SDK, renders streamed events | `trueforge/turnRunner.ts` on `@truefoundry/trueforge-sdk` | 🟡 code written, live test Day 1 |
-| Editor capabilities exposed as MCP tools; agent decides what to read/change | `mcp/server.ts` (11 tools) | 🟡 written, live test Day 1 |
+| Extension is a TrueForge client: sessions + turns via HTTP API or TS SDK, renders streamed events | `trueforge/turnRunner.ts` (SDK) + `trueforge/rest.ts` (HTTP) | ✅ verified live with Ollama |
+| Editor capabilities exposed as MCP tools; agent decides what to read/change | `mcp/server.ts` (11 tools) | ✅ TrueForge called `read_file` live |
 | TrueForge local mode via `npx @truefoundry/trueforge@latest` | `scripts/start-trueforge.sh` | ✅ running locally |
-| Model configured in TrueForge (catalog or OpenAI-compatible); extension never calls a provider | `bootstrap.ts` pushes providers into TrueForge settings | 🟡 |
+| Model configured in TrueForge (catalog or OpenAI-compatible); extension never calls a provider | `bootstrap.ts` pushes providers into TrueForge settings | ✅ |
 | Agent definition in the repo | `agent/*.json` | ✅ |
 | Session for Task B shown in video | Flight Recorder "Open in TrueForge" link | ⬜ |
 | No upstream agent loop; licence preserved; fork point declared | From scratch, MIT | ✅ |
@@ -29,8 +29,8 @@ The rules forbid any hosted backend, database or service beyond TrueForge in loc
 | # | PDF wording (key phrases) | Full-marks anchor | Our feature | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Select region, keybinding, plain-language instruction, **diff rendered in editor**, accept/reject; copy-paste chat doesn't count | per-hunk accept/reject (A1=10) | Inline controller: ⌘⇧I, scope lock, streaming ghost diff, CodeLens per hunk | ⬜ Day 2 |
-| 2 | Panel; single request drives TrueForge tool loop (read, search, write, **run terminal command**) until done/gives up; **≥3 files without naming them** | discovers & edits ≥3 unprompted (A2=10) | Agent panel + scouts + Atlas | ⬜ Day 1/3 |
-| 3 | **@file and @symbol** mentions + **automatic retrieval**; use TrueForge context-engineering features | retrieval with **size budget**, strategy stated, **visible in Task B** (B1=15) | Atlas + context_pack + Context Ledger + `@` autocomplete in panel | ⬜ Day 3 |
+| 2 | Panel; single request drives TrueForge tool loop (read, search, write, **run terminal command**) until done/gives up; **≥3 files without naming them** | discovers & edits ≥3 unprompted (A2=10) | Agent panel + scouts + Atlas | 🟡 panel + Atlas done; needs shadow run_command |
+| 3 | **@file and @symbol** mentions + **automatic retrieval**; use TrueForge context-engineering features | retrieval with **size budget**, strategy stated, **visible in Task B** (B1=15) | Atlas + context_pack + Context Ledger + `@` autocomplete in panel | ✅ Atlas ranks the 3 Task B files top-3 on Flask; Ledger in panel |
 | 4 | Hunk-by-hunk with **visible preview**, accept/reject each; **no silent writes**; **applied change undoable** | per-hunk + working undo **shown on screen** (B2=10) | Changeset review + atomic apply + Undo changeset | ⬜ Day 4 |
 | 5 | Tokens stream via TrueForge events; **interrupt mid-flight**; **editor never blocks**; cancelled run leaves workspace consistent | immediate cancel, consistent (A3=10) | Deltas → panel/inline; Esc → `sessions.cancel`; overlay discard | 🟡 cancel wired in runner |
 | — | Bring your own model; must work with whatever model TrueForge has; not one provider | organisers may re-run Task A with their model | Model chain config; small-model-friendly tools | 🟡 |
