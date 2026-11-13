@@ -82,7 +82,7 @@ export class InlineController {
         review.setRegion(selected);
         reply = '';
         proposed = false;
-        const agent = model === this.cfg.chain[0] ? { name: file.name } : retarget(file, model);
+        const agent = model === this.cfg.chain[0] ? { name: file.name } : retarget(file, model, this.cfg.modelParams?.[model]);
         try {
           return await runTurn(this.client, this.rest, agent, message, {
             onText: chunk => { reply += chunk; const text = proposalFromText(reply + '\n```'); if (text !== undefined && !proposed) review.setRegion(text); },

@@ -16,6 +16,9 @@ export interface CartographConfig {
   providers: ProviderConfig[];
   /** Ordered model FQNs (`provider/model`). The first healthy link runs the turn. */
   chain: string[];
+  /** Extra model params per chain entry, forwarded by TrueForge to the provider as-is,
+   *  e.g. { "groq/gpt-oss-120b": { "reasoning_format": "hidden" } }. */
+  modelParams?: Record<string, Record<string, unknown>>;
 }
 
 const DEFAULTS: CartographConfig = {

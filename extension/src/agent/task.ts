@@ -36,7 +36,7 @@ export interface AgentTaskOptions {
 export async function runAgentTask(o: AgentTaskOptions): Promise<TurnResult & { turns: number; model: string }> {
   return o.relay.run(async (model, signal) => {
     o.overlay.clear();
-    const agent = model === o.cfg.chain[0] ? { name: o.agentFile.name } : retarget(o.agentFile, model);
+    const agent = model === o.cfg.chain[0] ? { name: o.agentFile.name } : retarget(o.agentFile, model, o.cfg.modelParams?.[model]);
     const opts = { signal, firstTokenTimeoutMs: o.cfg.relay.firstTokenTimeoutMs, onSession: (id: string) => o.onSession?.(id, model) };
     let result = guardEmpty(await runTurn(o.client, o.rest, agent, o.request, o.hooks, opts), o.submitted());
     let turns = 1;

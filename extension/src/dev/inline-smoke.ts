@@ -55,7 +55,7 @@ async function main() {
   let streamedChars = 0, firstAt = 0, proposal: string | undefined, reply = '';
   await relay.run(async (model, signal) => {
     log('model', model);
-    const agent = model === cfg.chain[0] ? { name: file.name } : retarget(file, model);
+    const agent = model === cfg.chain[0] ? { name: file.name } : retarget(file, model, cfg.modelParams?.[model]);
     return runTurn(client, rest, agent, message, {
       onText: c => { reply += c; },
       onEvent: (_e, merged) => {

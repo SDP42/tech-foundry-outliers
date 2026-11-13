@@ -46,7 +46,10 @@ export async function bootstrap(
   const agents = new Map<AgentName, AgentFile>();
   for (const name of AGENT_NAMES) {
     const file: AgentFile = JSON.parse(await fs.readFile(path.join(agentDir, `${name}.json`), 'utf8'));
-    if (cfg.chain[0]) file.manifest.model.name = cfg.chain[0];
+    if (cfg.chain[0]) {
+      file.manifest.model.name = cfg.chain[0];
+      file.manifest.model.params = { ...file.manifest.model.params, ...cfg.modelParams?.[cfg.chain[0]] };
+    }
     const id = existing.get(name);
     if (id) await rest.updateAgent(id, file.description, file.manifest);
     else await rest.createAgent(name, file.description, file.manifest);
@@ -55,7 +58,7 @@ export async function bootstrap(
   return agents;
 }
 
-/** Same agent, different model: an inline spec session for relay links after the first. */
-export function retarget(file: AgentFile, model: string): { spec: unknown } {
-  return { spec: { ...file.manifest, model: { ...file.manifest.model, name: model } } };
+/** Same agent, different model (plus that model's extra params): an inline spec session for relay links. */
+export function retarget(file: AgentFile, model: string, params?: Record<string, unknown>): { spec: unknown } {
+  return { spec: { ...file.manifest, model: { ...file.manifest.model, name: model, params: { ...file.manifest.model.params, ...params } } } };
 }
