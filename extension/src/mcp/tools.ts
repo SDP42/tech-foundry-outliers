@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import type { EditorTools } from './server';
 import type { Overlay } from '../changeset/overlay';
 import { renderPack, type Atlas, type ContextPack } from '../atlas/atlas';
+import { takeReviewed } from '../inline/reviewed';
 
 export interface ToolEvents {
   onPlan(steps: { file: string; why: string }[]): void;
@@ -66,6 +67,8 @@ export function createEditorTools(root: string, overlay: Overlay, atlas: Atlas, 
     },
 
     async proposeEdit({ path: p, old_text, new_text }) {
+      const reviewed = takeReviewed(p, old_text); // inline mode: the user already decided in the editor
+      if (reviewed) return reviewed;
       await overlay.replace(p, old_text, new_text);
       void atlas.update(p);
       events.onEdit(p);
