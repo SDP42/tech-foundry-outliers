@@ -4,7 +4,6 @@ import type { TrueForge } from '@truefoundry/trueforge-sdk';
 import type { CartographConfig } from '../config';
 import type { Overlay } from '../changeset/overlay';
 import type { Atlas } from '../atlas/atlas';
-import { renderPack } from '../atlas/atlas';
 import { ModelRelay, RelayExhaustedError } from '../trueforge/relay';
 import { runTurn } from '../trueforge/turnRunner';
 import { retarget, type AgentFile } from '../trueforge/bootstrap';
@@ -12,6 +11,7 @@ import type { TrueForgeRest } from '../trueforge/rest';
 import { ReviewHub, type FileReview } from './review';
 import { markReviewed } from './reviewed';
 import { lastCodeBlock, partialStringField } from './partialJson';
+import { buildInlineMessage } from './prompt';
 
 /**
  * Task A: select → ⌘⇧I → instruction → streamed diff in the editor → per-hunk accept/reject.
@@ -168,26 +168,7 @@ export class InlineController {
   }
 
   private buildMessage(rel: string, region: { start: number; end: number }, selected: string, instruction: string): string {
-    const symbols = this.atlas.ready ? this.atlas.symbolsIn(rel, region.start + 1, region.end) : [];
-    let related = '';
-    if (this.atlas.ready) {
-      const pack = this.atlas.pack(`${instruction} ${symbols.join(' ')}`, 2500, [rel]);
-      pack.items = pack.items.filter(i => i.file !== rel);
-      if (pack.items.length) related = `\n\nRelated code (for reference only, do not edit):\n${renderPack(pack)}`;
-    }
-    const lang = path.extname(rel).slice(1) || 'text';
-    return [
-      `Inline edit in ${rel}, lines ${region.start + 1}-${region.end}${symbols.length ? ` (${symbols.join(', ')})` : ''}.`,
-      `Instruction: ${instruction}`,
-      '',
-      'Selected code (this exact text is old_text):',
-      '```' + lang,
-      selected,
-      '```',
-      '',
-      `Call propose_edit exactly once with path="${rel}", old_text set to the selected code above, and new_text set to the complete replacement for those lines. Keep the indentation. Change nothing outside the selection.`,
-      related,
-    ].join('\n');
+    return buildInlineMessage(this.atlas, rel, region, selected, instruction);
   }
 
   private setStatus(text: string): void { this.status.text = text; this.status.show(); }
