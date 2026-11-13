@@ -2,7 +2,7 @@ import * as esbuild from 'esbuild';
 
 const watch = process.argv.includes('--watch');
 const ctx = await esbuild.context({
-  entryPoints: { extension: 'src/extension.ts', smoke: 'src/dev/smoke.ts' },
+  entryPoints: { extension: 'src/extension.ts', smoke: 'src/dev/smoke.ts', 'atlas-cli': 'src/dev/atlas-cli.ts' },
   bundle: true,
   platform: 'node',
   target: 'node20',
