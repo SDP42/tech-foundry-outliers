@@ -2,12 +2,12 @@ import * as esbuild from 'esbuild';
 
 const watch = process.argv.includes('--watch');
 const ctx = await esbuild.context({
-  entryPoints: ['src/extension.ts'],
+  entryPoints: { extension: 'src/extension.ts', smoke: 'src/dev/smoke.ts' },
   bundle: true,
   platform: 'node',
   target: 'node20',
   format: 'cjs',
-  outfile: 'dist/extension.js',
+  outdir: 'dist',
   external: ['vscode'],
   sourcemap: true,
   logLevel: 'info',
