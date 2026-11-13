@@ -73,5 +73,10 @@
     "groq/gpt-oss-120b",
     "google-gemini/gemini-flash-latest",
     "ollama/llama3-1-8b"
-  ]
+  ],
+  "modelParams": {
+    "groq/gpt-oss-120b": {
+      "reasoning_format": "hidden"
+    }
+  }
 }
