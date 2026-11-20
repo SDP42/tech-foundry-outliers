@@ -72,7 +72,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   hub.register(context);
   const inline = new InlineController(root, client, rest, cfg, relay, overlay, atlas, hub, () => agents?.get('cartograph-inline'));
 
-  controller = new AgentController(root, client, rest, cfg, relay, overlay, () => agents?.get('cartograph-agent'), m => panel.post(m), hub);
+  controller = new AgentController(root, client, rest, cfg, relay, overlay, () => agents?.get('cartograph-agent'), m => panel.post(m), hub, atlas);
 
   async function connect(): Promise<void> {
     try {

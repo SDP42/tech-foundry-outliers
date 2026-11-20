@@ -8,6 +8,8 @@ import { ModelRelay, RelayExhaustedError } from '../trueforge/relay';
 import type { PendingCall } from '../trueforge/turnRunner';
 import type { AgentFile } from '../trueforge/bootstrap';
 import { runAgentTask } from './task';
+import { verifyChangeset, gateRefusal } from './verify';
+import type { Atlas } from '../atlas/atlas';
 import type { ReviewHub, ChangesetReview } from '../inline/review';
 import type { TrueForgeRest } from '../trueforge/rest';
 import type { HostToPanel } from '../views/protocol';
@@ -41,6 +43,7 @@ export class AgentController {
     private readonly agentFile: () => AgentFile | undefined,
     private readonly post: (m: HostToPanel) => void,
     private readonly hub: ReviewHub,
+    private readonly atlas: Atlas,
   ) {}
 
   /** Called by the editor tools when the agent declares its plan. */
@@ -141,6 +144,16 @@ export class AgentController {
       this.post({ type: 'approvalResolved', id: call.toolCallId, allow: d.allow });
       return d;
     }
+
+    // Verification gate: related tests must pass on a shadow copy before the user is asked to review.
+    const python = vscode.workspace.getConfiguration('cartograph').get<string>('pythonCommand', 'python3');
+    this.post({ type: 'relay', kind: 'backoff', text: 'Running the related tests on a shadow copy before review…' });
+    const gate = await verifyChangeset(this.root, this.overlay, this.atlas, python);
+    if (!gate.ok) {
+      this.post({ type: 'relay', kind: 'exhausted', text: `Tests failed on the proposed change (${gate.summary}). Sent back to the agent to fix.` });
+      return { allow: false, reason: gateRefusal(gate) };
+    }
+    if (gate.ran) this.post({ type: 'relay', kind: 'relayed', text: `✓ Verified on a shadow copy: ${gate.summary}` });
 
     // submit_changeset: every changed file opens in the diff editor with per-hunk Accept/Reject;
     // Apply (panel button or CodeLens) writes all non-rejected hunks as one undoable edit.

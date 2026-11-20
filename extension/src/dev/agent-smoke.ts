@@ -15,6 +15,7 @@ import { TrueForgeRest } from '../trueforge/rest';
 import { ModelRelay } from '../trueforge/relay';
 import { runAgentTask } from '../agent/task';
 import { Atlas } from '../atlas/atlas';
+import { verifyChangeset, gateRefusal } from '../agent/verify';
 
 const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;
 const short = (s: unknown, n = 110) => String(s ?? '').replace(/\s+/g, ' ').slice(0, n);
@@ -74,16 +75,23 @@ async function main() {
         }
         if (e.type === 'turn.done') console.log(at(), 'turn.done', e.state?.status);
       },
-      onApproval: async pending => pending.map(c => {
-        if (c.toolName === 'submit_changeset') {
-          submitted = true;
-          snapshot = overlay.changedFiles();
-          const hunks = snapshot.reduce((n, f) => n + diffLines((f.before ?? '').split('\n'), f.after.split('\n')).length, 0);
-          outcome = `User reviewed the changeset: applied ${hunks} of ${hunks} hunks across ${snapshot.length} file(s). Done; do not make further edits.`;
-          console.log(at(), `APPROVAL submit_changeset: ${snapshot.length} files, ${hunks} hunks → accept all`);
-        } else console.log(at(), `APPROVAL ${c.toolName}(${short(JSON.stringify(c.args), 80)}) → allow`);
-        return { toolCallId: c.toolCallId, threadId: c.threadId, allow: true };
-      }),
+      onApproval: async pending => {
+        const out = [];
+        for (const c of pending) {
+          if (c.toolName === 'submit_changeset') {
+            const gate = await verifyChangeset(root, overlay, atlas);
+            console.log(at(), `GATE ${gate.ran ? (gate.ok ? 'pass' : 'FAIL') : 'skipped'} · ${gate.summary}`);
+            if (!gate.ok) { out.push({ toolCallId: c.toolCallId, threadId: c.threadId, allow: false, reason: gateRefusal(gate) }); continue; }
+            submitted = true;
+            snapshot = overlay.changedFiles();
+            const hunks = snapshot.reduce((n, f) => n + diffLines((f.before ?? '').split('\n'), f.after.split('\n')).length, 0);
+            outcome = `User reviewed the changeset: applied ${hunks} of ${hunks} hunks across ${snapshot.length} file(s). Done; do not make further edits.`;
+            console.log(at(), `APPROVAL submit_changeset: ${snapshot.length} files, ${hunks} hunks → accept all`);
+          } else console.log(at(), `APPROVAL ${c.toolName}(${short(JSON.stringify(c.args), 80)}) → allow`);
+          out.push({ toolCallId: c.toolCallId, threadId: c.threadId, allow: true });
+        }
+        return out;
+      },
     },
   });
   console.log(at(), `finished on ${result.model} after ${result.turns} turn(s)`);
