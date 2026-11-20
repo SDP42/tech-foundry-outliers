@@ -4,95 +4,268 @@
 <meta charset="utf-8">
 <title>Cartograph — TrueFoundry Forge-a-thon write-up (Team Outliers)</title>
 <style>
-  @page { size: A4; margin: 14mm 15mm 14mm 15mm; }
+  @page { size: A4; margin: 9mm 10mm 9mm 10mm; }
   * { box-sizing: border-box; }
-  body { font: 9.6pt/1.42 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b1d1c; margin: 0; }
-  h1 { font-size: 17pt; margin: 0 0 2px; letter-spacing: -.01em; }
-  .sub { color: #555; font-size: 9.5pt; margin-bottom: 8px; }
-  .sub b { color: #c2410c; }
-  h2 { font-size: 11pt; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1.5px solid #c2410c; color: #111; }
-  p { margin: 0 0 5px; }
-  ul { margin: 0 0 5px 0; padding-left: 15px; }
-  li { margin: 0 0 2px; }
-  code { font: 8.6pt Menlo, Consolas, monospace; background: #f3efe6; padding: 0 3px; border-radius: 3px; }
-  table { width: 100%; border-collapse: collapse; margin: 3px 0 6px; font-size: 8.7pt; }
-  th, td { border: 1px solid #d8d1c2; padding: 3px 5px; text-align: left; vertical-align: top; }
+  body { font: 9.5pt/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #17191a; margin: 0; }
+  .page { height: 278mm; display: flex; flex-direction: column; page-break-after: always; overflow: hidden; }
+  .page:last-child { page-break-after: auto; }
+  .hero { background: #0b0e10; color: #eef2ee; border-radius: 7px; padding: 9px 13px 10px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+  .hero h1 { font: 400 21pt/1.02 Georgia, serif; margin: 0; letter-spacing: -.01em; }
+  .hero h1 em { color: #ff7a2f; }
+  .hero .tag { font: 600 7pt Menlo, monospace; letter-spacing: .16em; color: #ff7a2f; text-transform: uppercase; margin-bottom: 4px; }
+  .hero .meta { font: 7.6pt/1.5 Menlo, monospace; color: #9fb0ab; text-align: right; }
+  .hero .meta b { color: #ffd2b0; font-weight: 500; }
+  h2 { font-size: 10pt; margin: 7px 0 3px; padding: 0 0 2px; border-bottom: 1.6px solid #e2621b; display: flex; gap: 6px; align-items: baseline; }
+  h2 .n { font: 700 8pt Menlo, monospace; color: #fff; background: #e2621b; border-radius: 3px; padding: 0 4px; }
+  h3 { font-size: 8.8pt; margin: 4px 0 2px; color: #b4470c; }
+  p { margin: 0 0 4px; }
+  ul { margin: 0 0 4px; padding-left: 13px; }
+  li { margin: 0 0 1.5px; }
+  code { font: 8.2pt Menlo, Consolas, monospace; background: #f3efe6; padding: 0 2.5px; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 2px 0 4px; font-size: 8.6pt; }
+  pre.log { font: 7.6pt/1.42 Menlo, monospace; background: #0b0e10; color: #cfd8d4; border-radius: 5px; padding: 6px 8px; margin: 3px 0 4px; white-space: pre-wrap; }
+  pre.log b { color: #ff7a2f; font-weight: 500; } pre.log i { color: #4ade80; font-style: normal; } pre.log u { color: #f87171; text-decoration: none; }
+  ol.flow { margin: 2px 0 4px; padding-left: 16px; } ol.flow li { margin-bottom: 2px; }
+  th, td { border: 1px solid #ddd5c5; padding: 2px 4px; text-align: left; vertical-align: top; }
   th { background: #f3efe6; font-weight: 600; }
-  .todo { background: #fff3c4; padding: 0 3px; border-radius: 2px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .arch { font: 8.4pt Menlo, Consolas, monospace; background: #f7f5ef; border: 1px solid #e3ddcf; border-radius: 4px; padding: 6px 8px; white-space: pre; line-height: 1.35; margin: 4px 0 6px; }
-  .muted { color: #666; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .card { border: 1px solid #ddd5c5; border-radius: 5px; padding: 5px 7px; background: #fbf9f4; }
+  .card b.k { display: block; font: 600 7pt Menlo, monospace; color: #b4470c; letter-spacing: .06em; text-transform: uppercase; }
+  .todo { background: #fff0b3; padding: 0 3px; border-radius: 2px; }
+  .fig { border: 1px solid #ddd5c5; border-radius: 5px; padding: 4px; background: #fff; }
+  .fig figcaption { font-size: 7.2pt; color: #666; margin-top: 2px; }
+  figure { margin: 0; }
+  svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .shot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .shot img { width: 100%; border-radius: 4px; display: block; border: 1px solid #222; }
+  .stat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 3px 0 4px; }
+  .stat div { background: #0b0e10; color: #eef2ee; border-radius: 5px; padding: 5px 7px; }
+  .stat b { display: block; font: 400 15pt Georgia, serif; color: #ff7a2f; }
+  .stat span { font-size: 7.2pt; color: #b9c4c0; }
+  .grow { flex: 1; }
+  .foot { font: 6.8pt Menlo, monospace; color: #888; display: flex; justify-content: space-between; border-top: 1px solid #e6dfd0; padding-top: 2px; margin-top: 4px; }
 </style>
 </head>
 <body>
 
-<h1>Cartograph: the coding agent that shows its map</h1>
-<div class="sub">VS Code extension · agent loop on <b>TrueForge</b> (local mode) · Team <b>Outliers</b> · Repo: <code>github.com/SDP42/tech-foundry-outliers</code> · Video: <span class="todo">[TODO link]</span></div>
+<section class="page">
+  <div class="hero">
+    <div>
+      <div class="tag">TrueFoundry Forge-a-thon · Techfest 2026-27 · Round 1</div>
+      <h1>Cartograph: the coding agent that <em>shows its map.</em></h1>
+    </div>
+    <div class="meta">Team <b>Outliers</b> · Team ID <span class="todo">[TODO]</span><br>repo <b>github.com/SDP42/tech-foundry-outliers</b><br>video <span class="todo">[TODO link]</span> · agent loop: <b>TrueForge 0.185 (local)</b></div>
+  </div>
 
-<h2>1. Team</h2>
-<p>Team Outliers <span class="todo">[TODO Team ID]</span>. Swayam Devendra Panchal (GitHub <code>SDP42</code>) <span class="todo">[TODO college · other members, colleges, GitHub handles]</span>.</p>
+  <h2><span class="n">1</span>Team</h2>
+  <p><b>Team Outliers.</b> Swayam Devendra Panchal (GitHub <code>SDP42</code>) <span class="todo">[TODO: college; other members, colleges, GitHub handles]</span>.</p>
 
-<h2>2. Starting point</h2>
-<p><b>From scratch.</b> No fork of Cline, Continue, Roo Code or opencode; no upstream agent loop. The agent loop is TrueForge (<code>npx @truefoundry/trueforge@latest</code>, v0.185.0). Third-party code is used only as npm dependencies (TrueForge SDK, MCP SDK, esbuild). Licence: MIT.</p>
+  <h2><span class="n">2</span>Starting point</h2>
+  <p><b>From scratch.</b> No fork of Cline, Continue, Roo Code or opencode, and no upstream agent loop: the loop is TrueForge (<code>npx @truefoundry/trueforge@latest</code>). Third-party code only as npm dependencies (TrueForge SDK, MCP SDK, esbuild). MIT licence. TypeScript extension, 16 unit tests, 120+ small commits.</p>
 
-<h2>3. Architecture on TrueForge</h2>
-<div class="arch">VS Code extension (TypeScript)                  TrueForge (local :8790)       Models
- ├ Panel · Inline edit · Diff review ◀── SSE ──  sessions · turns · events ──▶ Gemini
- ├ Session manager + Model Relay ─ HTTP + SDK ─▶ agent loop · subagents        Groq
- └ MCP server cartograph-editor ◀──── MCP ─────  deferred tools · compaction   Ollama
-     Repo Atlas · overlay · shadow runner          tool approval</div>
-<ul>
-  <li><b>Pure client.</b> The extension creates sessions/turns over TrueForge's HTTP API (config calls) and the TS SDK (<code>createTurnStream</code>, <code>subscribeToTurn</code>, <code>createTurnEvents</code>, <code>cancel</code>). It never calls a model provider; keys are pushed into TrueForge's model settings.</li>
-  <li><b>Editor capabilities as MCP tools</b> (streamable HTTP, per-launch bearer token, auto-registered via <code>PUT /settings/mcp-servers</code>): <code>context_pack</code>, <code>read_file</code>, <code>search_code</code>, <code>find_symbol</code>, <code>co_changed_files</code>, <code>list_dir</code>, <code>declare_plan</code>, <code>propose_edit</code>, <code>create_file</code>, <code>run_command</code>, <code>submit_changeset</code>. The agent decides what to read and change.</li>
-  <li><b>Tool approval drives review.</b> <code>propose_edit</code> (inline agent) and <code>submit_changeset</code> (agent mode) are gated with <code>require_approval_for_tools</code>. The <code>tool.approval_required</code> pause opens our diff review; the user's per-hunk decision is sent back with <code>user.tool_approval</code> and reported to the model as the tool result.</li>
-  <li><b>Harness features used:</b> <b>subagents</b> (scouts for impl/tests/docs), <b>deferred tool loading</b> (6 of 11 tools preloaded), <b>compaction</b> (trigger at 60k input tokens), streaming deltas, cancel. Agent definitions are in <code>agent/*.json</code>.</li>
-  <li><b>Writes never touch disk</b> until applied: edits land in an in-memory overlay; <code>run_command</code> runs on a throwaway shadow copy with the overlay applied. Apply is one <code>WorkspaceEdit</code> (one undo step) plus an "Undo last applied changeset" checkpoint. Cancel = <code>sessions.cancel</code> + drop the overlay.</li>
-  <li><b>Verification gate.</b> When the agent calls <code>submit_changeset</code>, Cartograph runs the changed and paired tests on a shadow copy <i>before</i> the user is asked to review; a failing run refuses the approval and returns the pytest output to the agent, which fixes its own breakage. Inline edits show the same shadow-test result as a badge above the diff.</li>
-</ul>
+  <div class="cols3" style="margin:3px 0 2px">
+    <div class="card"><b class="k">Complaint → answer</b>“Loses track of the file I care about.” → <b>Context Ledger</b>: every file in the model’s view, why, and its token cost.</div>
+    <div class="card"><b class="k">Complaint → answer</b>“Rewrote a function I never asked about.” → <b>Anchored, scope-locked edits</b> in an overlay, reviewed per hunk.</div>
+    <div class="card"><b class="k">Complaint → answer</b>“Edited a symbol that doesn’t exist.” → Anchors validated against real code; <b>tests run on a shadow copy</b> before review.</div>
+  </div>
 
-<h2>4. How context is selected</h2>
-<p><b>Repo Atlas</b>, built in-editor, offline, model-agnostic (Flask 3.1.3: 173 files, 2,173 symbol chunks, 4,000 commits, ~0.3 s). Signals, fused with Reciprocal Rank Fusion, each keeping its reason:</p>
-<ul>
-  <li>BM25 over symbol-sized chunks (identifier-aware tokenizer) · symbol-name matches · explicit <code>@file</code>/<code>@symbol</code> mentions (weight 4).</li>
-  <li><b>Git co-change</b> with renames followed: files committed together with the top source "anchor" files. Measured on Flask: <code>tests/test_cli.py</code> changes with <code>cli.py</code> in 27% of 179 commits (rank 2), <code>docs/cli.rst</code> 11% (rank 4).</li>
-  <li><b>Pairing:</b> <code>tests/test_&lt;stem&gt;.py</code> and <code>docs/&lt;stem&gt;.rst</code> for anchors.</li>
-</ul>
-<p><b>Budget.</b> <code>context_pack(query, budget)</code> fills a token budget (default <b>5,500 tokens</b>; TrueForge caps tool results at 24,000 characters, and the pack shrinks itself to fit) down a granularity ladder: top files get full matching symbol bodies, the next get signatures + docstrings, the rest a path stub. The <b>Context Ledger</b> in the panel shows every chosen file, its tier, token cost, reason chips and the near misses left out. On the Task B request the top three are exactly <code>test_cli.py</code>, <code>cli.py</code>, <code>docs/cli.rst</code>. Inline edits get a small pack (2,500 tokens) of related tests and callers.</p>
+  <h2><span class="n">3</span>Architecture on TrueForge</h2>
+  <figure class="fig">
+    <svg viewBox="0 0 760 196" width="100%" style="max-height:44mm">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#b4470c" stroke-width="1.6"/></marker></defs>
+      <rect x="4" y="6" width="262" height="184" rx="8" fill="#0b0e10"/>
+      <text x="16" y="25" fill="#ff7a2f" font-size="11" font-weight="700">VS CODE EXTENSION (TypeScript)</text>
+      <g font-size="10" fill="#e9efe9">
+        <rect x="16" y="34" width="238" height="30" rx="5" fill="#1a2226"/><text x="26" y="53">Agent panel · Context Ledger · plan · tools</text>
+        <rect x="16" y="70" width="238" height="30" rx="5" fill="#1a2226"/><text x="26" y="89">Inline edit (⌘⇧I) · diff + per-hunk CodeLens</text>
+        <rect x="16" y="106" width="238" height="30" rx="5" fill="#1a2226"/><text x="26" y="125">Session manager · Model Relay · test gate</text>
+        <rect x="16" y="142" width="238" height="40" rx="5" fill="#2a1a10" stroke="#ff7a2f"/><text x="26" y="159" fill="#ffd2b0">MCP server “cartograph-editor” (127.0.0.1)</text><text x="26" y="174" fill="#b9c4c0" font-size="9">Repo Atlas · overlay · shadow runner</text>
+      </g>
+      <rect x="330" y="30" width="206" height="136" rx="8" fill="#fff6ef" stroke="#e2621b" stroke-width="1.6"/>
+      <text x="344" y="50" font-size="12" font-weight="700" fill="#b4470c">TrueForge (local :8790)</text>
+      <g font-size="9.6" fill="#333"><text x="344" y="68">agent loop · sessions · turns</text><text x="344" y="84">streamed events (SSE deltas)</text><text x="344" y="100">tool approval pauses</text><text x="344" y="116">subagents (scouts)</text><text x="344" y="132">deferred tools · compaction</text><text x="344" y="148">model catalog / OpenAI-compatible</text></g>
+      <rect x="598" y="30" width="158" height="136" rx="8" fill="#f3efe6" stroke="#bdb3a0"/>
+      <text x="610" y="50" font-size="12" font-weight="700" fill="#333">Models</text>
+      <g font-size="9.6" fill="#333"><text x="610" y="70">Gemini 3.1 Flash-Lite</text><text x="610" y="86">Gemini 3 Flash (preview)</text><text x="610" y="102">Gemini 3.8 / 2.5 Flash</text><text x="610" y="118">Groq gpt-oss-120b</text><text x="610" y="134">Ollama llama3.1:8b</text><text x="610" y="152" fill="#888">extension never calls these</text></g>
+      <line x1="268" y1="62" x2="326" y2="62" stroke="#b4470c" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/>
+      <text x="270" y="55" font-size="8.4" fill="#b4470c">HTTP + SDK</text>
+      <line x1="326" y1="150" x2="268" y2="160" stroke="#b4470c" stroke-width="1.6" marker-end="url(#a)"/>
+      <text x="272" y="146" font-size="8.4" fill="#b4470c">MCP calls</text>
+      <line x1="538" y1="98" x2="594" y2="98" stroke="#b4470c" stroke-width="1.6" marker-end="url(#a)"/>
+    </svg>
+    <figcaption>The extension is a pure TrueForge client; the agent decides what to read/change through 11 MCP tools; TrueForge’s approval pause opens our review.</figcaption>
+  </figure>
+  <div class="cols" style="margin-top:3px;font-size:8.7pt">
+    <div>
+      <h3>How the extension talks to TrueForge</h3>
+      <ul>
+        <li>Config over the <b>HTTP API</b>: providers (<code>PUT /settings/model-providers</code>), the MCP server (<code>PUT /settings/mcp-servers</code>, per-launch bearer token) and both agents (<code>agent/*.json</code>) are upserted on activation.</li>
+        <li>Turns over the <b>TS SDK</b>: <code>createTurnStream</code> (deltas render live), <code>subscribeToTurn</code> + <code>createTurnEvents</code> to answer approvals, <code>sessions.cancel</code> for Esc.</li>
+        <li>Fallback models run as inline-<code>spec</code> sessions of the same agent; the panel links each run to TrueForge’s Sessions UI.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Editor capabilities as MCP tools · harness features</h3>
+      <ul>
+        <li><code>context_pack</code> <code>read_file</code> <code>search_code</code> <code>find_symbol</code> <code>co_changed_files</code> <code>list_dir</code> <code>declare_plan</code> <code>propose_edit</code> <code>create_file</code> <code>run_command</code> <code>submit_changeset</code>.</li>
+        <li><b>Tool approval drives review:</b> <code>propose_edit</code> (inline agent) and <code>submit_changeset</code> are in <code>require_approval_for_tools</code>; the decision returns to the model as the tool result.</li>
+        <li><b>Subagents</b> (impl/tests/docs scouts), <b>deferred tool loading</b> (6 of 11 preloaded), <b>compaction</b> at 40k input tokens.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:2px;font-size:8.5pt;line-height:1.33">
+    <div>
+      <h3>Two modes</h3>
+      <div class="card" style="margin-bottom:4px"><b class="k">Inline edit · Task A</b>Select code (or just place the cursor: the enclosing function is used) → <b>⌘⇧I</b> → instruction. A lean <code>cartograph-inline</code> agent gets the selection, its symbols and related tests; <code>new_text</code> streams from the tool-call deltas straight into VS Code’s diff editor. Edits are <b>scope-locked</b> to the selection; models that answer in text or code blocks still produce a reviewable diff.</div>
+      <div class="card"><b class="k">Agent mode · Task B</b>Sidebar panel. <code>cartograph-agent</code> retrieves (Ledger), declares a plan (live checklist), sends scouts, edits in the overlay, runs tests in a shadow copy and submits one changeset; the user reviews each file’s hunks and applies once.</div>
+    </div>
+    <div>
+      <h3>One request, end to end</h3>
+      <ol class="flow">
+        <li>Panel → <code>POST /sessions</code> + <code>createTurnStream</code>; deltas render live.</li>
+        <li>Agent calls <code>context_pack</code> → Ledger card (files, reasons, cost).</li>
+        <li><code>declare_plan</code> → checklist; scouts explore in parallel threads.</li>
+        <li><code>propose_edit</code> ×N → overlay only; reads see staged edits.</li>
+        <li><code>run_command</code> → shadow copy with the overlay applied.</li>
+        <li><code>submit_changeset</code> → TrueForge approval pause → <b>test gate</b>.</li>
+        <li>Gate passes → every file opens as a diff, Accept/Reject per hunk.</li>
+        <li>Apply → one <code>WorkspaceEdit</code> + undo checkpoint → <code>user.tool_approval</code>.</li>
+        <li>Agent receives “applied k of n hunks” and summarises; <code>turn.done</code> metrics shown.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="grow"></div>
+  <div class="foot"><span>Cartograph · Team Outliers</span><span>1 / 3</span></div>
+</section>
 
-<h2>5. Model setup</h2>
-<table>
-  <tr><th>Model (TrueForge provider)</th><th>Where it ran</th><th>Role</th><th>Approx. cost</th></tr>
-  <tr><td>Gemini 2.5 Flash (<code>google-gemini</code> catalog)</td><td>Google AI Studio API</td><td>Primary</td><td>$0 (free tier)</td></tr>
-  <tr><td>Gemini 3.5 Flash (<code>google-gemini</code>)</td><td>Google AI Studio API</td><td>Fallback 1</td><td>$0 (free tier)</td></tr>
-  <tr><td>gpt-oss-120b (<code>custom</code>, OpenAI-compatible)</td><td>Groq API</td><td>Fallback 2</td><td>$0 (free tier)</td></tr>
-  <tr><td>llama3.1:8b (<code>custom</code>, OpenAI-compatible)</td><td>Ollama on our laptop</td><td>Last resort</td><td>$0 (local)</td></tr>
-</table>
-<p><b>Switching models:</b> edit the ordered <code>chain</code> in <code>~/.cartograph/config.json</code> (example in repo, no keys committed) and run "Cartograph: Reconnect"; any TrueForge catalog or OpenAI-compatible model works. <b>Model Relay</b>: first-response watchdog, one retry with jittered backoff, then automatic fallback to the next link, with a 5-minute circuit breaker; per-minute rate limits (HTTP 429) are waited out and the task <b>continues in the same TrueForge session with staged edits intact</b>; empty zero-token replies and early stops ("nudge to finish", up to 3 follow-up turns) are handled too. Usage during development: <span class="todo">[TODO tokens from TrueForge sessions]</span>.</p>
+<section class="page">
+  <h2><span class="n">4</span>How context is selected</h2>
+  <div class="cols" style="grid-template-columns: 1.35fr 1fr">
+    <div>
+      <p>Flask 3.1.3 is 17,019 lines of Python (~170k tokens), more than most context windows. The agent never sees “the repo”; it calls <code>context_pack(query, budget)</code> on the <b>Repo Atlas</b>, built in-editor and offline (173 files, 2,173 symbol chunks, 4,000 commits in ~0.3 s; a pack takes ~10 ms).</p>
+      <figure class="fig">
+        <svg viewBox="0 0 460 150" width="100%">
+          <g font-size="9.4">
+            <g fill="#fbf9f4" stroke="#ddd5c5"><rect x="2" y="4" width="128" height="22" rx="4"/><rect x="2" y="30" width="128" height="22" rx="4"/><rect x="2" y="56" width="128" height="22" rx="4"/><rect x="2" y="82" width="128" height="22" rx="4"/><rect x="2" y="108" width="128" height="22" rx="4"/></g>
+            <text x="9" y="19">@file / @symbol (×4)</text><text x="9" y="45">BM25 · symbol chunks</text><text x="9" y="71">symbol-name match</text><text x="9" y="97" fill="#b4470c" font-weight="600">git co-change (renames)</text><text x="9" y="123">test / doc pairing</text>
+            <rect x="168" y="44" width="92" height="46" rx="6" fill="#0b0e10"/><text x="178" y="63" fill="#ff7a2f" font-weight="700">Reciprocal</text><text x="178" y="78" fill="#e9efe9">Rank Fusion</text>
+            <rect x="296" y="10" width="160" height="34" rx="5" fill="#ff7a2f"/><text x="304" y="25" fill="#fff" font-weight="700">full symbol bodies</text><text x="304" y="38" fill="#fff">top files</text>
+            <rect x="296" y="50" width="160" height="34" rx="5" fill="#ffd2b0"/><text x="304" y="65" font-weight="700">signatures + docstrings</text><text x="304" y="78">next files</text>
+            <rect x="296" y="90" width="160" height="34" rx="5" fill="#f3efe6" stroke="#ddd5c5"/><text x="304" y="105" font-weight="700">path stubs</text><text x="304" y="118">until budget is spent</text>
+            <text x="296" y="142" fill="#666">ladder · 4k tokens (cap 5.5k)</text>
+          </g>
+          <g stroke="#b4470c" stroke-width="1.2" fill="none"><path d="M131 15 L166 60"/><path d="M131 41 L166 62"/><path d="M131 67 L166 67"/><path d="M131 93 L166 72"/><path d="M131 119 L166 75"/><path d="M261 60 L294 27"/><path d="M261 67 L294 67"/><path d="M261 74 L294 107"/></g>
+        </svg>
+        <figcaption>Five signals, each keeping its reason; anchors (best source files) seed co-change and pairing; the pack shrinks itself under TrueForge’s 24,000-character tool-result limit.</figcaption>
+      </figure>
+      <ul style="margin-top:3px">
+        <li><b>Git co-change</b> is the signal that finds files nobody named. Measured on Flask with renames followed: <code>tests/test_cli.py</code> changes with <code>cli.py</code> in 27% of 179 commits (rank 2), <code>docs/cli.rst</code> 11% (rank 4).</li>
+        <li><b>Result on Task B:</b> with no file named, the top three ranked files are exactly <code>tests/test_cli.py</code>, <code>src/flask/cli.py</code>, <code>docs/cli.rst</code>.</li>
+        <li><b>Inline edits</b> get the exact selection, its symbols, and a 2,500-token pack of related tests and callers, small enough for weak or local models.</li>
+        <li><b>Visible:</b> the <b>Context Ledger</b> (right) shows budget used, tier, token cost, reason chips and the near misses left out. TrueForge <b>compaction</b> and <b>deferred tools</b> keep long runs inside the window.</li>
+      </ul>
+    </div>
+    <figure class="fig">
+      <div class="shot"><img src="img/panel-ledger.png" alt="Agent panel with Context Ledger"><img src="img/panel-review.png" alt="Agent panel at review"></div>
+      <figcaption>Agent panel. Left: Context Ledger (budget bar, co-change and pairing reasons, near misses). Right: plan checklist, scout subagent, staged edits, review card.</figcaption>
+    </figure>
+  </div>
 
-<h2>6. Scorecard</h2>
-<table>
-  <tr><th>Criterion</th><th>Video</th><th>Claim</th></tr>
-  <tr><td>A1 Inline edit</td><td class="todo">[mm:ss]</td><td>Diff streams into VS Code's diff editor; Accept/Reject CodeLens on every hunk; shadow-test badge.</td></tr>
-  <tr><td>A2 Agent mode</td><td class="todo">[mm:ss]</td><td>No files named; agent finds and edits <code>cli.py</code>, <code>test_cli.py</code>, <code>docs/cli.rst</code>.</td></tr>
-  <tr><td>A3 Streaming &amp; cancel</td><td class="todo">[mm:ss]</td><td>Tokens stream; Esc cancels via <code>sessions.cancel</code>; overlay dropped, <code>git status</code> clean.</td></tr>
-  <tr><td>B1 Context assembly</td><td class="todo">[mm:ss]</td><td>Context Ledger: budget bar, reasons (co-change, test/doc pair), near misses.</td></tr>
-  <tr><td>B2 Diff safety</td><td class="todo">[mm:ss]</td><td>Per-hunk review across files, one-step apply, Undo shown.</td></tr>
-  <tr><td>B3 Resilience</td><td class="todo">[mm:ss]</td><td>Invalid primary key → automatic fallback to the next model; <code>git status</code> clean.</td></tr>
-  <tr><td>B4 TrueForge depth</td><td class="todo">[mm:ss]</td><td>MCP tools, approval-driven review, subagents, deferred tools, compaction; session shown.</td></tr>
-</table>
+  <h2><span class="n">5</span>Model setup</h2>
+  <div class="cols" style="grid-template-columns: 1.25fr 1fr">
+    <table>
+      <tr><th>Model (TrueForge provider)</th><th>Where it ran</th><th>Role</th><th>Cost</th></tr>
+      <tr><td>gemini-3.1-flash-lite (<code>google-gemini</code>)</td><td>Google AI Studio API</td><td>Primary</td><td>$0 free tier</td></tr>
+      <tr><td>gemini-3-flash-preview, 3.8-flash (<code>google-gemini</code>)</td><td>Google AI Studio API</td><td>Fallbacks</td><td>$0 free tier</td></tr>
+      <tr><td>gemini-2.5-flash (<code>google-gemini</code>)</td><td>Google AI Studio API</td><td>Task A runs</td><td>$0 free tier</td></tr>
+      <tr><td>openai/gpt-oss-120b (<code>custom</code>, OpenAI-compatible)</td><td>Groq API</td><td>Fallback</td><td>$0 free tier</td></tr>
+      <tr><td>llama3.1:8b (<code>custom</code>, OpenAI-compatible)</td><td>Ollama, our laptop</td><td>Last resort</td><td>$0 local</td></tr>
+    </table>
+    <div>
+      <p><b>Switching:</b> edit the ordered <code>chain</code> in <code>~/.cartograph/config.json</code> (example in repo; keys never committed) and run “Cartograph: Reconnect”. Any TrueForge catalog or OpenAI-compatible model works; providers are pushed into TrueForge, the extension never calls a model.</p>
+      <p><b>Model Relay:</b> first-response watchdog → retry with jittered backoff → automatic fallback, 5-min circuit breaker. A 429 mid-task is waited out and the task <b>continues in the same session with staged edits</b>; empty zero-token replies are treated as failures; early stops get up to 3 “finish the job” turns.</p>
+    </div>
+  </div>
+  <h3>The relay in a real run (Task B on Flask, 20 Nov 2026, excerpt)</h3>
+<pre class="log">[  0.5s] atlas: 173 files, 2173 chunks, 4000 commits (385 ms)
+[  1.3s] model <b>google-gemini/gemini-3-flash-preview</b> · session …/sessions/01m7vqv9…
+[  3.5s] LEDGER 5439/5500 tok · top: tests/test_cli.py [bm25,symbol,co-change,test-pair] | src/flask/cli.py | docs/cli.rst
+[ 39.7s] <u>429 You exceeded your current quota</u> → backoff, retry
+[ 45.4s] relayed gemini-3-flash-preview → <b>gemini-3-1-flash-lite</b>
+[ 57.8s] PLAN ☐ src/flask/cli.py ☐ tests/test_cli.py ☐ docs/cli.rst
+[ 75.6s] staged src/flask/cli.py · tests/test_cli.py · docs/cli.rst
+[ 91.7s] <u>GATE FAIL</u> test_cli.py → pytest output returned to the agent, which keeps fixing
+[169.9s] rate limited mid-task → <i>waiting, then continuing the same session with staged edits</i>
+[231.4s] GATE test_cli.py: 1 failed, 57 passed   (before: exit 4)
+          groq/gpt-oss-120b <u>400 reasoning_content unsupported</u> → skipped by the relay</pre>
+  <div class="grow"></div>
+  <div class="foot"><span>Cartograph · Team Outliers</span><span>2 / 3</span></div>
+</section>
 
-<h2>7. Tools used</h2>
-<p>Claude Code (AI coding assistant) for implementation help, debugging and docs; VS Code / Cursor; TrueForge 0.185.0; Node 22, TypeScript, esbuild; <code>@modelcontextprotocol/sdk</code>; Ollama; ffmpeg + macOS speech for the video narration.</p>
+<section class="page">
+  <h2><span class="n">6</span>Scorecard</h2>
+  <table>
+    <tr><th style="width:17%">Criterion</th><th style="width:7%">Video</th><th>Claim (what is shown on screen)</th></tr>
+    <tr><td>A1 Inline edit</td><td class="todo">mm:ss</td><td>⌘⇧I on <code>get_debug_flag</code>; proposal streams into VS Code’s diff editor; <b>Accept/Reject CodeLens on every hunk</b>; shadow-test badge; <code>FLASK_DEBUG=off</code> → <code>False</code>.</td></tr>
+    <tr><td>A2 Agent mode</td><td class="todo">mm:ss</td><td>No file named; agent discovers and edits <code>cli.py</code>, <code>test_cli.py</code>, <code>docs/cli.rst</code>; <code>pytest tests/test_cli.py</code> passes; <code>flask config</code> prints masked JSON.</td></tr>
+    <tr><td>A3 Streaming &amp; cancel</td><td class="todo">mm:ss</td><td>Tokens stream from TrueForge deltas; Esc → <code>sessions.cancel</code>; overlay dropped; <code>git status</code> clean.</td></tr>
+    <tr><td>B1 Context assembly</td><td class="todo">mm:ss</td><td>Context Ledger with budget bar, reasons (co-change, test-pair, doc-pair), near misses.</td></tr>
+    <tr><td>B2 Diff safety</td><td class="todo">mm:ss</td><td>Nothing written before Apply; per-hunk review across files; one-step apply; “Undo last applied changeset” shown.</td></tr>
+    <tr><td>B3 Resilience</td><td class="todo">mm:ss</td><td>Invalid primary key → automatic fallback to the next configured model, no user action; <code>git status</code> unchanged.</td></tr>
+    <tr><td>B4 TrueForge depth</td><td class="todo">mm:ss</td><td>MCP tools; approval-driven review; subagents, deferred tools, compaction; TrueForge session (turns + tool calls) shown.</td></tr>
+  </table>
 
-<h2>8. Known limitations</h2>
-<ul>
-  <li><b>Groq via TrueForge:</b> gpt-oss returns reasoning, the AI SDK echoes it as <code>reasoning_content</code> and Groq rejects that (HTTP 400). Groq's <code>include_reasoning:false</code> fixes it, but TrueForge forwards only an allow-list of extra fields for OpenAI-compatible providers (<code>COMPATIBLE_BODY_FIELDS</code>). Groq therefore only works for single-call turns; the relay skips it. One-line upstream fix: our Round 2 PR idea.</li>
-  <li><b>Free-tier limits:</b> Gemini quotas are per Google project (429s) and Flash sometimes returns empty replies after tool calls; mitigated by the relay and the empty-reply guard, not eliminated.</li>
-  <li>Retrieval is lexical + git-history based (no embeddings); Python gets a full symbol outline, other languages a lighter one.</li>
-  <li>Shadow runs copy the repo per command (fine for Flask-sized repos, slow for very large ones); scouts are prompted, not forced.</li>
-  <li>The agent client does not yet answer <code>ask_user_question</code> pauses (disabled in the agent definition).</li>
-  <li><b>With another month:</b> embeddings-free call graph for blast radius, plan-drift and phantom-symbol guards in review, per-hunk coverage, the TrueForge PR above, and a published Marketplace build.</li>
-</ul>
+  <div class="cols" style="grid-template-columns: 1.15fr 1fr">
+    <div>
+      <h3>Safety pipeline (every write)</h3>
+      <figure class="fig">
+        <svg viewBox="0 0 430 92" width="100%">
+          <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#b4470c" stroke-width="1.6"/></marker></defs>
+          <g font-size="9.2">
+            <rect x="2" y="8" width="76" height="40" rx="5" fill="#fbf9f4" stroke="#ddd5c5"/><text x="9" y="24" font-weight="700">propose_edit</text><text x="9" y="38">anchored text</text>
+            <rect x="92" y="8" width="70" height="40" rx="5" fill="#fbf9f4" stroke="#ddd5c5"/><text x="99" y="24" font-weight="700">overlay</text><text x="99" y="38">in memory</text>
+            <rect x="176" y="8" width="78" height="40" rx="5" fill="#fff6ef" stroke="#e2621b"/><text x="183" y="24" font-weight="700" fill="#b4470c">test gate</text><text x="183" y="38">shadow copy</text>
+            <rect x="268" y="8" width="76" height="40" rx="5" fill="#fbf9f4" stroke="#ddd5c5"/><text x="275" y="24" font-weight="700">per-hunk</text><text x="275" y="38">accept/reject</text>
+            <rect x="358" y="8" width="70" height="40" rx="5" fill="#0b0e10"/><text x="365" y="24" font-weight="700" fill="#ff7a2f">apply</text><text x="365" y="38" fill="#e9efe9">1 undo step</text>
+          </g>
+          <g stroke="#b4470c" stroke-width="1.3"><line x1="79" y1="28" x2="90" y2="28" marker-end="url(#b)"/><line x1="163" y1="28" x2="174" y2="28" marker-end="url(#b)"/><line x1="255" y1="28" x2="266" y2="28" marker-end="url(#b)"/><line x1="345" y1="28" x2="356" y2="28" marker-end="url(#b)"/></g>
+          <path d="M215 50 C 215 80, 120 80, 120 52" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#b)"/>
+          <text x="128" y="86" font-size="8.4" fill="#c0392b">fails → pytest output back to the agent</text>
+          <text x="282" y="66" font-size="8.4" fill="#666">Esc: cancel + drop overlay</text>
+        </svg>
+      </figure>
+      <h3 style="margin-top:4px">Measured on pallets/flask 3.1.3</h3>
+      <div class="stat">
+        <div><b>6.2 s</b><span>Task A proposal, 2 hunks; check prints False</span></div>
+        <div><b>3 / 3</b><span>Task B files found, none named</span></div>
+        <div><b>57/58</b><span>gate refused a change failing 1 test, before review</span></div>
+        <div><b>$0</b><span>model cost (free tiers + local)</span></div>
+      </div>
+      <p style="font-size:7.8pt">Also caught live: llama3.1:8b moved a docstring’s closing quotes below the code (function returned <code>None</code>); the shadow tests failed 5/5 before anything was saved.</p>
+    </div>
+    <div>
+      <h2 style="margin-top:0"><span class="n">7</span>Tools used</h2>
+      <p>Claude Code (AI coding assistant) for implementation help, debugging and docs; VS Code and Cursor (extension host); TrueForge 0.185.0 local mode; Node 22, TypeScript, esbuild; <code>@modelcontextprotocol/sdk</code>, <code>@truefoundry/trueforge-sdk</code>; Ollama; Google AI Studio, Groq; Chrome headless (PDF, slides); ffmpeg and macOS speech for the video.</p>
+      <h2><span class="n">8</span>Known limitations</h2>
+      <ul>
+        <li><b>Groq via TrueForge:</b> gpt-oss returns reasoning, the AI SDK echoes it as <code>reasoning_content</code>, Groq rejects it (400). Groq’s <code>include_reasoning:false</code> would fix it, but TrueForge forwards only an allow-list of extra fields for OpenAI-compatible providers (<code>COMPATIBLE_BODY_FIELDS</code>). One-line upstream fix: our Round 2 PR.</li>
+        <li><b>Free tiers:</b> per-project, per-minute token limits (429) and overloads (503) slow long agent runs; mitigated by waiting in-session and relaying, not eliminated. Free models sometimes need several gate rounds on Task B.</li>
+        <li>Retrieval is lexical + git history (no embeddings); Python gets a full outline, other languages a lighter one.</li>
+        <li>Shadow runs copy the repo per command (fine for Flask, slow for huge repos). Scouts are prompted, not forced. <code>ask_user_question</code> pauses are not answered yet (disabled).</li>
+        <li><b>With another month:</b> call-graph blast radius, plan-drift and phantom-symbol guards in review, per-hunk coverage, the TrueForge PR, a Marketplace build.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Reproduce it (full steps in the README)</h3>
+<pre class="log"><b>$</b> git clone https://github.com/SDP42/tech-foundry-outliers && cd tech-foundry-outliers && npm install && npm run build
+<b>$</b> ./scripts/start-trueforge.sh            <i># TrueForge local mode, loopback + model timeouts set</i>
+<b>$</b> cp cartograph.config.example.json ~/.cartograph/config.json   <i># add keys, order the chain</i>
+<b>$</b> code --extensionDevelopmentPath="$PWD/extension" ~/flask        <i># pallets/flask @ 3.1.3</i>
+<b>$</b> node extension/dist/agent-smoke.js ~/flask "&lt;Task B text&gt;"     <i># same agent + tools, headless</i></pre>
+  <div class="grow"></div>
+  <div class="foot"><span>github.com/SDP42/tech-foundry-outliers · MIT</span><span>3 / 3</span></div>
+</section>
 
 </body>
 </html>
