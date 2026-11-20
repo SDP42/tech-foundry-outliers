@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { loadConfig } from './config';
 import { Overlay } from './changeset/overlay';
@@ -75,6 +76,29 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   controller = new AgentController(root, client, rest, cfg, relay, overlay, () => agents?.get('cartograph-agent'), m => panel.post(m), hub, atlas);
 
+  /** Re-read the model config into the shared cfg object (relay and controllers hold a reference). */
+  async function reloadConfig(): Promise<void> {
+    const fresh = await loadConfig(root, settings.get<string>('configPath', 'cartograph.config.json'), [path.join(context.extensionPath, '..', 'cartograph.config.json')]);
+    const baseUrl = cfg.trueforge.baseUrl;
+    Object.assign(cfg, fresh);
+    cfg.trueforge.baseUrl = baseUrl;
+  }
+
+  // Editing the config (e.g. breaking the primary key for Task C) reconnects automatically: no typing in the editor needed.
+  if (cfg.source) {
+    let timer: NodeJS.Timeout | undefined;
+    const watched = cfg.source;
+    fs.watchFile(watched, { interval: 700 }, () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        await reloadConfig();
+        await connect();
+        void vscode.window.showInformationMessage(`Cartograph: model config changed. Reconnected; chain: ${cfg.chain.map(m => m.split('/').pop()).join(' → ')}`);
+      }, 400);
+    });
+    context.subscriptions.push({ dispose: () => fs.unwatchFile(watched) });
+  }
+
   async function connect(): Promise<void> {
     try {
       agents = await bootstrap(rest, cfg, mcp, path.join(context.extensionPath, '..', 'agent'));
@@ -100,7 +124,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.commands.registerCommand('cartograph.undoChangeset', undoLastApplied),
     vscode.commands.registerCommand('cartograph.showShadowOutput', showShadowOutput),
     vscode.commands.registerCommand('cartograph.openSession', openSession),
-    vscode.commands.registerCommand('cartograph.reconnect', connect),
+    vscode.commands.registerCommand('cartograph.reconnect', async () => { await reloadConfig(); await connect(); }),
   );
 
   const indexAtlas = async () => {
