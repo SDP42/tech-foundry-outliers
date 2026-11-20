@@ -137,6 +137,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.workspace.onDidSaveTextDocument(doc => {
       if (doc.uri.fsPath.startsWith(root)) void atlas.update(path.relative(root, doc.uri.fsPath));
     }),
+    // Changes made outside the editor (git checkout, other tools) must refresh the map too.
+    (() => {
+      const w = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(root, '**/*.{py,pyi,rst,md,toml,cfg,ini,ts,tsx,js,jsx,go,rs,java,rb}'));
+      const refresh = (u: vscode.Uri) => { if (!/[\\/](\.git|node_modules|\.venv)[\\/]/.test(u.fsPath)) void atlas.update(path.relative(root, u.fsPath)); };
+      w.onDidChange(refresh); w.onDidCreate(refresh); w.onDidDelete(refresh);
+      return w;
+    })(),
   );
   registerDemo(context);
   void indexAtlas();
