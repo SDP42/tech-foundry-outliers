@@ -47,6 +47,7 @@
   <li><b>Tool approval drives review.</b> <code>propose_edit</code> (inline agent) and <code>submit_changeset</code> (agent mode) are gated with <code>require_approval_for_tools</code>. The <code>tool.approval_required</code> pause opens our diff review; the user's per-hunk decision is sent back with <code>user.tool_approval</code> and reported to the model as the tool result.</li>
   <li><b>Harness features used:</b> <b>subagents</b> (scouts for impl/tests/docs), <b>deferred tool loading</b> (6 of 11 tools preloaded), <b>compaction</b> (trigger at 60k input tokens), streaming deltas, cancel. Agent definitions are in <code>agent/*.json</code>.</li>
   <li><b>Writes never touch disk</b> until applied: edits land in an in-memory overlay; <code>run_command</code> runs on a throwaway shadow copy with the overlay applied. Apply is one <code>WorkspaceEdit</code> (one undo step) plus an "Undo last applied changeset" checkpoint. Cancel = <code>sessions.cancel</code> + drop the overlay.</li>
+  <li><b>Verification gate.</b> When the agent calls <code>submit_changeset</code>, Cartograph runs the changed and paired tests on a shadow copy <i>before</i> the user is asked to review; a failing run refuses the approval and returns the pytest output to the agent, which fixes its own breakage. Inline edits show the same shadow-test result as a badge above the diff.</li>
 </ul>
 
 <h2>4. How context is selected</h2>
@@ -66,7 +67,7 @@
   <tr><td>gpt-oss-120b (<code>custom</code>, OpenAI-compatible)</td><td>Groq API</td><td>Fallback 2</td><td>$0 (free tier)</td></tr>
   <tr><td>llama3.1:8b (<code>custom</code>, OpenAI-compatible)</td><td>Ollama on our laptop</td><td>Last resort</td><td>$0 (local)</td></tr>
 </table>
-<p><b>Switching models:</b> edit the ordered <code>chain</code> in <code>~/.cartograph/config.json</code> (example in repo, no keys committed) and run "Cartograph: Reconnect"; any TrueForge catalog or OpenAI-compatible model works. <b>Model Relay</b>: first-response watchdog, one retry with jittered backoff, then automatic fallback to the next link, with a 5-minute circuit breaker; empty zero-token replies and early stops ("nudge to finish" up to 3 follow-up turns in the same session) are handled too. Usage during development: <span class="todo">[TODO tokens from TrueForge sessions]</span>.</p>
+<p><b>Switching models:</b> edit the ordered <code>chain</code> in <code>~/.cartograph/config.json</code> (example in repo, no keys committed) and run "Cartograph: Reconnect"; any TrueForge catalog or OpenAI-compatible model works. <b>Model Relay</b>: first-response watchdog, one retry with jittered backoff, then automatic fallback to the next link, with a 5-minute circuit breaker; per-minute rate limits (HTTP 429) are waited out and the task <b>continues in the same TrueForge session with staged edits intact</b>; empty zero-token replies and early stops ("nudge to finish", up to 3 follow-up turns) are handled too. Usage during development: <span class="todo">[TODO tokens from TrueForge sessions]</span>.</p>
 
 <h2>6. Scorecard</h2>
 <table>
