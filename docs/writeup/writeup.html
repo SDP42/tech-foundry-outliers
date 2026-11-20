@@ -85,7 +85,7 @@
 
 <h2>8. Known limitations</h2>
 <ul>
-  <li><b>Groq via TrueForge:</b> TrueForge echoes <code>reasoning_content</code> in assistant history and Groq rejects it (HTTP 400), so Groq only works for single-call turns; the relay skips it. Candidate upstream fix (our Round 2 PR idea).</li>
+  <li><b>Groq via TrueForge:</b> gpt-oss returns reasoning, the AI SDK echoes it as <code>reasoning_content</code> and Groq rejects that (HTTP 400). Groq's <code>include_reasoning:false</code> fixes it, but TrueForge forwards only an allow-list of extra fields for OpenAI-compatible providers (<code>COMPATIBLE_BODY_FIELDS</code>). Groq therefore only works for single-call turns; the relay skips it. One-line upstream fix: our Round 2 PR idea.</li>
   <li><b>Free-tier limits:</b> Gemini quotas are per Google project (429s) and Flash sometimes returns empty replies after tool calls; mitigated by the relay and the empty-reply guard, not eliminated.</li>
   <li>Retrieval is lexical + git-history based (no embeddings); Python gets a full symbol outline, other languages a lighter one.</li>
   <li>Shadow runs copy the repo per command (fine for Flask-sized repos, slow for very large ones); scouts are prompted, not forced.</li>
