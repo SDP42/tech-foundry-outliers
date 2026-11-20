@@ -33,7 +33,7 @@ const files = ['src/flask/cli.py', 'src/flask/config.py', 'tests/test_cli.py', '
 
 async function scripted(text) {
   post({ type: 'user', text });
-  await wait(300); post({ type: 'turnStart', sessionUrl: '#', model: 'ollama/llama3-1-8b' });
+  await wait(300); post({ type: 'turnStart', sessionUrl: '#', model: 'google-gemini/gemini-3-1-flash-lite' });
   const call = (id, name, args, threadId = 'main') => post({ type: 'toolCall', call: { id, name, args: JSON.stringify(args), threadId } });
   await wait(400); call('c1', 'context_pack', { query: 'flask config CLI command', budget_tokens: 12000 });
   const ledger = await fetch('/dev/ledger-fixture.json').then(r => r.json()).catch(() => null);
@@ -59,7 +59,9 @@ async function scripted(text) {
 addEventListener('message', async e => {
   const m = e.data?.fromPanel; if (!m) return;
   if (m.type === 'ready') post({ type: 'atlas', status: 'ready', files: 173, chunks: 2173, commits: 4000, ms: 323 });
-  if (m.type === 'ready') post({ type: 'state', model: 'ollama/llama3-1-8b', chain: ['ollama/llama3-1-8b', 'groq/llama-3-3-70b'], trueforge: 'online', busy: false });
+  if (m.type === 'ready') post({ type: 'state', model: 'google-gemini/gemini-3-1-flash-lite', chain: ['google-gemini/gemini-3-1-flash-lite', 'google-gemini/gemini-3-flash-preview', 'ollama/llama3-1-8b'], trueforge: 'online', busy: false });
+  // ?auto=1 plays the scripted run without a click (used to capture screenshots for the write-up)
+  if (m.type === 'ready' && new URLSearchParams(location.search).get('auto')) scripted('Add a new built-in CLI command flask config that prints the loaded application\'s configuration as JSON, masking secrets. It must appear in flask --help, be covered by a test, and be documented.');
   if (m.type === 'send') scripted(m.text);
   if (m.type === 'listFiles') post({ type: 'files', files: files.filter(x => x.includes(m.query)) });
   if (m.type === 'approve') { await wait(300); post({ type: 'approvalResolved', id: m.id, allow: m.allow }); post({ type: 'toolResult', id: 'a1', result: 'ok', isError: false }); await wait(200); post({ type: 'done', status: 'done', tokens: 18420, seconds: 41.2 }); }
