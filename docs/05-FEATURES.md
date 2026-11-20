@@ -31,11 +31,11 @@ The rules forbid any hosted backend, database or service beyond TrueForge in loc
 | 1 | Select region, keybinding, plain-language instruction, **diff rendered in editor**, accept/reject; copy-paste chat doesn't count | per-hunk accept/reject (A1=10) | Inline controller: ⌘⇧I, scope lock, diff streams into VS Code's diff editor, CodeLens accept/reject per hunk, shadow-test badge | ✅ verified headless on Flask with Gemini 2.5 Flash: 6.2 s, 2 hunks (docstring + code), `FLASK_DEBUG=off` → `False` |
 | 2 | Panel; single request drives TrueForge tool loop (read, search, write, **run terminal command**) until done/gives up; **≥3 files without naming them** | discovers & edits ≥3 unprompted (A2=10) | Agent panel + scouts + Atlas | 🟡 panel + Atlas done; needs shadow run_command |
 | 3 | **@file and @symbol** mentions + **automatic retrieval**; use TrueForge context-engineering features | retrieval with **size budget**, strategy stated, **visible in Task B** (B1=15) | Atlas + context_pack + Context Ledger + `@` autocomplete in panel | ✅ Atlas ranks the 3 Task B files top-3 on Flask; Ledger in panel |
-| 4 | Hunk-by-hunk with **visible preview**, accept/reject each; **no silent writes**; **applied change undoable** | per-hunk + working undo **shown on screen** (B2=10) | Changeset review + atomic apply + Undo changeset | ⬜ Day 4 |
-| 5 | Tokens stream via TrueForge events; **interrupt mid-flight**; **editor never blocks**; cancelled run leaves workspace consistent | immediate cancel, consistent (A3=10) | Deltas → panel/inline; Esc → `sessions.cancel`; overlay discard | 🟡 cancel wired in runner |
+| 4 | Hunk-by-hunk with **visible preview**, accept/reject each; **no silent writes**; **applied change undoable** | per-hunk + working undo **shown on screen** (B2=10) | Changeset review: every file as a diff with per-hunk Accept/Reject, one-step apply, Undo | ✅ built (editor), verified headless |
+| 5 | Tokens stream via TrueForge events; **interrupt mid-flight**; **editor never blocks**; cancelled run leaves workspace consistent | immediate cancel, consistent (A3=10) | Deltas → panel/inline; Esc → `sessions.cancel`; overlay discard | ✅ wired in panel and inline |
 | — | Bring your own model; must work with whatever model TrueForge has; not one provider | organisers may re-run Task A with their model | Model chain config; small-model-friendly tools | 🟡 |
-| — | Resilience (Task C): invalid key / unreachable endpoint | **automatic fallback to second model**, workspace unchanged (B3=10) | Model Relay | 🟡 relay class written |
-| — | TrueForge depth | MCP tools + **approval drives diff review** + subagents / deferred tools / compaction / skills, **visible in session** (B4=10) | `submit_changeset` & inline `propose_edit` approval-gated; scouts; deferred tools; compaction trigger | 🟡 in agent defs |
+| — | Resilience (Task C): invalid key / unreachable endpoint | **automatic fallback to second model**, workspace unchanged (B3=10) | Model Relay + 429-aware waits + in-session continuation + empty-reply guard | ✅ exercised live (Gemini 429/503, Groq 400) |
+| — | TrueForge depth | MCP tools + **approval drives diff review** + subagents / deferred tools / compaction / skills, **visible in session** (B4=10) | `submit_changeset` & inline `propose_edit` approval-gated; scouts; deferred tools; compaction at 40k | ✅ in agent defs, visible in sessions |
 
 ### Deliverables
 
@@ -51,6 +51,7 @@ These are features we have not seen in Cline, Continue, Roo or Copilot. Each is 
 
 | Feature | What it does | Why it's new | Scores in |
 | --- | --- | --- | --- |
+| **Verification gate** ✅ | Changed + paired tests run on a shadow copy when the agent submits; failures are returned to the agent before the user reviews | The reviewer never sees a changeset that breaks its own tests | B2, A2 |
 | **Plan-drift guard** | The agent must `declare_plan` (files + symbols). Any hunk touching a file or symbol outside the plan is flagged amber "unplanned" in review | Directly answers "it rewrote a function I didn't ask it to touch" | B2, A2 |
 | **Phantom-symbol guard** | Before review, every name a hunk introduces or calls is checked against the Atlas symbol table + Python builtins; unknown names get a red "phantom?" chip | Directly answers "it confidently edits a symbol that does not exist" | B2, B1 |
 | **Baton-pass relay** | On fallback, the next model receives the original request **plus** the context pack and declared plan from the failed attempt, so it resumes instead of restarting | Other tools just retry; this keeps the work | B3 |
