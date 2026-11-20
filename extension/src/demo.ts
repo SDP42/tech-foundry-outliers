@@ -21,7 +21,7 @@ const DEFAULT_VERIFY: { label: string; command: string }[] = [
 export async function pickInstruction(title: string): Promise<string | undefined> {
   const presets = vscode.workspace.getConfiguration('cartograph').get<string[]>('presetInstructions', [TASK_A]);
   const typeOwn = '$(edit) Type my own instruction…';
-  const pick = await vscode.window.showQuickPick([...presets, typeOwn], { title, placeHolder: 'Pick an instruction or type your own', ignoreFocusOut: true });
+  const pick = await vscode.window.showQuickPick([...presets, typeOwn], { title, placeHolder: 'Pick an instruction or type your own', ignoreFocusOut: false });
   if (!pick) return undefined;
   if (pick !== typeOwn) return pick;
   return vscode.window.showInputBox({ title, prompt: 'Describe the change. Only the selected lines can be modified.', ignoreFocusOut: true });
@@ -43,8 +43,9 @@ export function registerDemo(context: vscode.ExtensionContext): void {
   verifyItem.show();
 
   context.subscriptions.push(inlineItem, verifyItem, vscode.commands.registerCommand('cartograph.verify', async () => {
-    const items = vscode.workspace.getConfiguration('cartograph').get<{ label: string; command: string }[]>('verifyCommands', DEFAULT_VERIFY);
-    const pick = await vscode.window.showQuickPick(items.map(i => ({ label: i.label, description: i.command, command: i.command })), { title: 'Run in terminal', ignoreFocusOut: true });
+    const configured = vscode.workspace.getConfiguration('cartograph').get<{ label: string; command: string }[]>('verifyCommands');
+    const items = configured?.length ? configured : DEFAULT_VERIFY;
+    const pick = await vscode.window.showQuickPick(items.map(i => ({ label: i.label, description: i.command, command: i.command })), { title: 'Run in terminal', ignoreFocusOut: false });
     if (!pick) return;
     if (!terminal || terminal.exitStatus) terminal = vscode.window.createTerminal({ name: 'Cartograph verify', cwd: vscode.workspace.workspaceFolders?.[0]?.uri });
     terminal.show(true);
