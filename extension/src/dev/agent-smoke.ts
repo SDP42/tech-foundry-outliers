@@ -81,6 +81,7 @@ async function main() {
           if (c.toolName === 'submit_changeset') {
             const gate = await verifyChangeset(root, overlay, atlas);
             console.log(at(), `GATE ${gate.ran ? (gate.ok ? 'pass' : 'FAIL') : 'skipped'} · ${gate.summary}`);
+            if (!gate.ok) console.log(gate.output.split('\n').filter(l => /Error|error|assert|FAILED|def test|^E /.test(l)).slice(-10).map(l => '        │ ' + l.slice(0, 160)).join('\n'));
             if (!gate.ok) { out.push({ toolCallId: c.toolCallId, threadId: c.threadId, allow: false, reason: gateRefusal(gate) }); continue; }
             submitted = true;
             snapshot = overlay.changedFiles();
