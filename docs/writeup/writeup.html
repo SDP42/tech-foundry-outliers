@@ -179,7 +179,8 @@
       <tr><td>gemini-3.1-flash-lite (<code>google-gemini</code>)</td><td>Google AI Studio API</td><td>Primary</td><td>$0 free tier</td></tr>
       <tr><td>gemini-3-flash-preview, 3.8-flash (<code>google-gemini</code>)</td><td>Google AI Studio API</td><td>Fallbacks</td><td>$0 free tier</td></tr>
       <tr><td>gemini-2.5-flash (<code>google-gemini</code>)</td><td>Google AI Studio API</td><td>Task A runs</td><td>$0 free tier</td></tr>
-      <tr><td>openai/gpt-oss-120b (<code>custom</code>, OpenAI-compatible)</td><td>Groq API</td><td>Fallback</td><td>$0 free tier</td></tr>
+      <tr><td>qwen/qwen3.8-27b (<code>custom</code>, OpenAI-compatible)</td><td>Groq API</td><td>Inline fallback (Task C)</td><td>$0 free tier</td></tr>
+      <tr><td>openai/gpt-oss-120b (<code>custom</code>)</td><td>Groq API</td><td>Fallback (see limits)</td><td>$0 free tier</td></tr>
       <tr><td>llama3.1:8b (<code>custom</code>, OpenAI-compatible)</td><td>Ollama, our laptop</td><td>Last resort</td><td>$0 local</td></tr>
     </table>
     <div>
@@ -240,7 +241,7 @@
         <div><b>6.2 s</b><span>Task A proposal, 2 hunks; check prints False</span></div>
         <div><b>3 / 3</b><span>Task B files found, none named</span></div>
         <div><b>57/58</b><span>gate refused a change failing 1 test, before review</span></div>
-        <div><b>$0</b><span>model cost (free tiers + local)</span></div>
+        <div><b>3.9 s</b><span>Task C: invalid key → Groq took over; git clean</span></div>
       </div>
       <p style="font-size:7.8pt">Also caught live: llama3.1:8b moved a docstring’s closing quotes below the code (function returned <code>None</code>); the shadow tests failed 5/5 before anything was saved.</p>
     </div>

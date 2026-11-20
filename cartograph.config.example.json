@@ -43,6 +43,14 @@
       },
       "models": [
         {
+          "name": "qwen3-8-27b",
+          "model_id": "qwen/qwen3.8-27b",
+          "properties": {
+            "context_length": 131072,
+            "max_output_tokens": 16384
+          }
+        },
+        {
           "name": "gpt-oss-120b",
           "model_id": "openai/gpt-oss-120b",
           "properties": {
@@ -70,7 +78,7 @@
   ],
   "chain": [
     "google-gemini/gemini-2-5-flash",
-    "groq/gpt-oss-120b",
+    "groq/qwen3-8-27b",
     "google-gemini/gemini-flash-latest",
     "ollama/llama3-1-8b"
   ],
