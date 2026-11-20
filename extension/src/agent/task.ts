@@ -37,14 +37,37 @@ export async function runAgentTask(o: AgentTaskOptions): Promise<TurnResult & { 
   return o.relay.run(async (model, signal) => {
     o.overlay.clear();
     const agent = model === o.cfg.chain[0] ? { name: o.agentFile.name } : retarget(o.agentFile, model, o.cfg.modelParams?.[model]);
-    const opts = { signal, firstTokenTimeoutMs: o.cfg.relay.firstTokenTimeoutMs, onSession: (id: string) => o.onSession?.(id, model) };
-    let result = guardEmpty(await runTurn(o.client, o.rest, agent, o.request, o.hooks, opts), o.submitted());
-    let turns = 1;
+    let sessionId: string | undefined;
+    let turns = 0;
+    let rateWaits = 0;
+    /**
+     * One turn. On a per-minute rate limit (429) mid-task, wait for the quota window and continue
+     * in the SAME session with the overlay intact, instead of restarting the task from scratch.
+     */
+    const turn = async (message: string): Promise<TurnResult> => {
+      for (;;) {
+        try {
+          turns++;
+          return guardEmpty(await runTurn(o.client, o.rest, agent, message, o.hooks, {
+            signal, firstTokenTimeoutMs: o.cfg.relay.firstTokenTimeoutMs, sessionId,
+            onSession: id => { if (!sessionId) { sessionId = id; o.onSession?.(id, model); } },
+          }), o.submitted());
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          if (!sessionId || signal.aborted || !/\b429\b|rate.?limit|quota/i.test(msg) || rateWaits >= (o.cfg.relay.rateLimitRetries ?? 3)) throw err;
+          rateWaits++;
+          const ms = o.cfg.relay.rateLimitWaitMs ?? 35_000;
+          o.onRelay?.({ kind: 'backoff', model, ms, reason: `${model}: rate limited mid-task; waiting, then continuing the same session with your staged edits` });
+          await new Promise(r => setTimeout(r, ms));
+          message = continuation(o.request, o.overlay, o.plan(), rateWaits);
+        }
+      }
+    };
+    let result = await turn(o.request);
     for (let n = 1; n <= (o.maxNudges ?? 3) && !o.submitted() && !signal.aborted; n++) {
       const message = continuation(o.request, o.overlay, o.plan(), n);
       o.onNudge?.(n, message);
-      result = guardEmpty(await runTurn(o.client, o.rest, agent, message, o.hooks, { ...opts, sessionId: result.sessionId, onSession: undefined }), o.submitted());
-      turns++;
+      result = await turn(message);
     }
     return { ...result, turns, model };
   }, e => o.onRelay?.(e), o.signal);
