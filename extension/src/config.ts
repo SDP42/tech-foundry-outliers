@@ -12,7 +12,7 @@ export interface ProviderConfig {
 
 export interface CartographConfig {
   trueforge: { baseUrl: string };
-  relay: { firstTokenTimeoutMs: number; retriesPerLink: number; backoffMs: number; circuitOpenMs: number };
+  relay: { firstTokenTimeoutMs: number; retriesPerLink: number; backoffMs: number; circuitOpenMs: number; rateLimitWaitMs?: number; rateLimitRetries?: number };
   providers: ProviderConfig[];
   /** Ordered model FQNs (`provider/model`). The first healthy link runs the turn. */
   chain: string[];

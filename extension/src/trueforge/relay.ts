@@ -6,6 +6,8 @@ export type RelayEvent =
   | { kind: 'relayed'; from: string; to: string; reason: string }
   | { kind: 'exhausted'; reasons: string[] };
 
+const RATE_LIMITED = /\b429\b|rate.?limit|quota/i;
+
 export class RelayExhaustedError extends Error {
   constructor(readonly reasons: string[]) {
     super(`All configured models failed:\n${reasons.join('\n')}`);
@@ -31,6 +33,7 @@ export class ModelRelay {
 
     for (const model of candidates) {
       if (previous) onEvent({ kind: 'relayed', from: previous, to: model, reason: reasons.at(-1) ?? '' });
+      let rateLimitWaits = 0;
       for (let i = 0; i <= this.cfg.retriesPerLink; i++) {
         if (outer.aborted) throw new DOMException('Cancelled', 'AbortError');
         onEvent({ kind: 'attempt', model, attempt: i + 1 });
@@ -40,6 +43,15 @@ export class ModelRelay {
           if (outer.aborted || (err as { noRelay?: boolean }).noRelay) throw err;
           const reason = `${model}: ${describe(err)}`;
           reasons.push(reason);
+          // Per-minute rate limits (HTTP 429) reset quickly: waiting beats dropping to a weaker model.
+          if (RATE_LIMITED.test(reason) && rateLimitWaits < (this.cfg.rateLimitRetries ?? 2)) {
+            rateLimitWaits++;
+            i--; // does not consume a normal retry
+            const ms = this.cfg.rateLimitWaitMs ?? 35_000;
+            onEvent({ kind: 'backoff', model, ms, reason: `${reason} (rate limited, waiting for the quota window)` });
+            await sleep(ms, outer);
+            continue;
+          }
           if (i < this.cfg.retriesPerLink) {
             const ms = this.cfg.backoffMs * 2 ** i * (0.8 + Math.random() * 0.4);
             onEvent({ kind: 'backoff', model, ms, reason });
