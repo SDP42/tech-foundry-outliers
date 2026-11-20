@@ -12,6 +12,7 @@ import { ReviewHub, type FileReview } from './review';
 import { markReviewed } from './reviewed';
 import { partialStringField, proposalFromText } from './partialJson';
 import { buildInlineMessage } from './prompt';
+import { pickInstruction } from '../demo';
 import { runInShadow, pytestSummary } from '../changeset/shadow';
 
 /**
@@ -53,12 +54,7 @@ export class InlineController {
     const selected = lines.slice(region.start, region.end).join('\n');
     if (!selected.trim()) { void vscode.window.showInformationMessage('Cartograph: select some code first.'); return; }
 
-    const instruction = await vscode.window.showInputBox({
-      title: `Cartograph · edit ${path.basename(rel)} lines ${region.start + 1}–${region.end}`,
-      prompt: 'Describe the change. Only the selected lines can be modified.',
-      placeHolder: 'e.g. Treat the values "off" and "n" as false as well',
-      ignoreFocusOut: true,
-    });
+    const instruction = await pickInstruction(`Cartograph · edit ${path.basename(rel)} lines ${region.start + 1}–${region.end}`);
     if (!instruction?.trim()) return;
 
     // Highlight the locked region so it is obvious what may change.

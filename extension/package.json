@@ -62,6 +62,10 @@
       {
         "command": "cartograph.showShadowOutput",
         "title": "Cartograph: Show Last Shadow Test Output"
+      },
+      {
+        "command": "cartograph.verify",
+        "title": "Cartograph: Verify (run a check in the terminal)"
       }
     ],
     "keybindings": [
@@ -129,6 +133,31 @@
           "type": "string",
           "default": "python3",
           "description": "Python used for shadow test runs (e.g. .venv/bin/python)."
+        },
+        "cartograph.presetInstructions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "Treat the values 'off' and 'n' as false as well, case-insensitively, and update the docstring to list every value that is treated as false."
+          ],
+          "description": "Clickable preset instructions shown before inline edits."
+        },
+        "cartograph.verifyCommands": {
+          "type": "array",
+          "description": "Commands offered by Cartograph: Verify (run in the integrated terminal).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     }

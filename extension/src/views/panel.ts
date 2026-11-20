@@ -62,7 +62,7 @@ export class AgentPanel implements vscode.WebviewViewProvider {
   <div class="head"><span id="dot" class="dot" data-online="offline"></span><span id="model" class="model">connecting…</span><span id="atlas" class="atlas"></span><span class="spacer"></span><button class="link" data-act="session" title="Open the last run in TrueForge">Session ↗</button></div>
   <div id="feed">
     <div class="empty"><div class="mark">◈</div><h3>Cartograph</h3><p>Describe a change. The agent maps the repo, finds the files, stages every edit for your review, and never writes without you.</p>
-      <button class="ex" data-act="example">Add a built-in CLI command flask config that prints the app config as JSON, masking secrets.</button>
+      <button class="ex" data-act="example">Add a new built-in CLI command flask config that prints the loaded application's configuration as JSON, masking the values of any key containing SECRET, PASSWORD, TOKEN or KEY as "***". It must appear in flask --help, be covered by a test, and be documented alongside the other built-in commands.</button>
       <button class="ex" data-act="example">Explain how @src/flask/cli.py registers built-in commands.</button>
     </div>
   </div>

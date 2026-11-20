@@ -13,6 +13,7 @@ import { Atlas } from './atlas/atlas';
 import { ReviewHub } from './inline/review';
 import { InlineController, showShadowOutput } from './inline/controller';
 import { undoLastApplied } from './changeset/history';
+import { registerDemo } from './demo';
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const folder = vscode.workspace.workspaceFolders?.[0];
@@ -113,6 +114,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (doc.uri.fsPath.startsWith(root)) void atlas.update(path.relative(root, doc.uri.fsPath));
     }),
   );
+  registerDemo(context);
   void indexAtlas();
   await connect();
 }
