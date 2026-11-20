@@ -43,7 +43,7 @@ async function main() {
       console.log(at(), `LEDGER ${p.used}/${p.budget} tok · top: ` + p.items.slice(0, 4).map(i => `${i.file} [${i.reasons.map(r => r.kind).join(',')}]`).join(' | '));
     },
     mentions: () => [],
-    budget: () => 5500,
+    budget: () => 4000,
     onShadowRun: (cmd, code) => console.log(at(), `shadow run "${cmd}" → exit ${code}`),
     reviewOutcome: () => outcome,
   });

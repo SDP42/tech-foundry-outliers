@@ -21,6 +21,7 @@ export interface ToolEvents {
 
 const MAX_TOOL_CHARS = 23_000;
 const MAX_PACK_TOKENS = 5_500;
+export const DEFAULT_PACK_TOKENS = 4_000;
 const SKIP = /(^|\/)(node_modules|\.git|dist|\.venv|venv|__pycache__)\//;
 
 /**
@@ -51,7 +52,7 @@ export function createEditorTools(root: string, overlay: Overlay, atlas: Atlas, 
     async readFile({ path: p, start_line, end_line }) {
       const lines = (await overlay.read(p)).split('\n');
       const from = Math.max(1, start_line ?? 1);
-      const to = Math.min(lines.length, end_line ?? Math.min(lines.length, from + 399));
+      const to = Math.min(lines.length, end_line ?? Math.min(lines.length, from + 199));
       const body = lines.slice(from - 1, to).map((l, i) => `${String(from + i).padStart(5)}  ${l}`).join('\n');
       return to < lines.length ? `${body}\n… ${lines.length - to} more lines (use start_line=${to + 1})` : body;
     },

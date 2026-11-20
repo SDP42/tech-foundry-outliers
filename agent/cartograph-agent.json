@@ -50,7 +50,7 @@
           "enabled": true,
           "trigger": {
             "type": "input_tokens",
-            "value": 60000
+            "value": 40000
           }
         },
         "large_tool_response": {

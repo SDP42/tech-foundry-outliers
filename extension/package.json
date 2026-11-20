@@ -122,7 +122,7 @@
         },
         "cartograph.contextBudgetTokens": {
           "type": "number",
-          "default": 5500,
+          "default": 4000,
           "description": "Token budget for automatic context packs (TrueForge caps tool results at 24,000 characters, about 5,500 tokens)."
         },
         "cartograph.pythonCommand": {
