@@ -1,0 +1,20 @@
+{
+  "voice": "Rishi",
+  "rate": 178,
+  "slides": [
+    { "id": "title", "text": "Meet Cartograph, from Team Outliers. A coding agent for VS Code that maps your repository before it touches it. Its agent loop runs entirely on TrueForge." },
+    { "id": "problem", "text": "Every AI coding tool fails in three familiar ways. It loses track of the code you care about, because the repository is bigger than the model's context window. It rewrites code you never asked about. And it confidently edits things that do not exist." },
+    { "id": "solution", "text": "Cartograph answers each one. A Repo Atlas finds the right code from symbols, search, and git history. A Context Ledger shows exactly what the model sees, and why. Every edit waits in a shadow overlay, gets tested on a hidden copy, and is reviewed hunk by hunk. And if a model fails, the relay hands the work to the next one." },
+    { "id": "arch", "text": "TrueForge runs the agent loop. The editor is simply a tool: its abilities are exposed as MCP tools, and TrueForge's tool approval is what opens our diff review." },
+    { "id": "different", "text": "So the difference is visibility and safety. No opaque context, no silent writes, and no dead ends when a model goes down." },
+    { "id": "taskA", "text": "Task A. An inline edit to Flask's get debug flag, reviewed hunk by hunk." },
+    { "id": "taskB", "text": "Task B. One request. Three files. None of them named." },
+    { "id": "taskC", "text": "Task C. We break the primary model, and repeat Task A." },
+    { "id": "outro", "text": "Cartograph. Map first, show everything, and never write without you. Thank you." }
+  ],
+  "tasks": {
+    "A": "We select get debug flag, press command shift I, and give the exact instruction. The proposal streams straight into the diff editor. The related tests run on a shadow copy first. We accept each hunk, and verify: with debug set to off, Flask now returns false.",
+    "B": "In the agent panel we ask for a flask config command, naming no files. The Context Ledger shows what Cartograph retrieved and why: the CLI module, its tests, and its docs, found through git history. The agent plans, edits all three in an overlay, and the tests must pass before we review. We accept the hunks, run the tests, and print the masked configuration. Here is the TrueForge session with every turn and tool call.",
+    "C": "Now the primary model has an invalid key. We repeat Task A. The relay retries, then hands over to the next model automatically. The edit still arrives, and git status shows nothing was changed until we approved."
+  }
+}

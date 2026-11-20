@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cartograph video slides</title>
+<style>
+  :root { --bg:#07090b; --ink:#e9efe9; --muted:#8d9a96; --line:rgba(160,220,210,.14); --accent:#ff7a2f; --accent2:#ffd2b0; --teal:#5cc8b8; --ok:#4ade80; --bad:#f87171; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; background: var(--bg); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; overflow: hidden; }
+  .slide { position: absolute; inset: 0; padding: 110px 140px; display: none; flex-direction: column; justify-content: center; }
+  .slide.on { display: flex; }
+  .bg { position: absolute; inset: 0; z-index: -1; opacity: .55; }
+  .bg path { fill: none; stroke: rgba(92,200,184,.12); stroke-width: 1.6; }
+  .kicker { font: 600 26px/1 Menlo, monospace; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin-bottom: 34px; }
+  h1 { font: 300 120px/1.02 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+  h1 em, h2 em { color: var(--accent); font-style: italic; }
+  h2 { font: 300 82px/1.05 Georgia, serif; letter-spacing: -.015em; margin-bottom: 46px; }
+  .lede { font-size: 38px; line-height: 1.45; color: #b8c4c0; max-width: 1350px; margin-top: 34px; }
+  .meta { position: absolute; bottom: 70px; left: 140px; right: 140px; display: flex; justify-content: space-between; font: 24px Menlo, monospace; color: var(--muted); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+  .card { border: 1.5px solid var(--line); border-radius: 26px; padding: 40px; background: rgba(14,20,22,.7); }
+  .card h3 { font: 300 42px/1.15 Georgia, serif; margin-bottom: 20px; }
+  .card p { font-size: 28px; line-height: 1.45; color: #b8c4c0; }
+  .card b { color: var(--accent2); font-weight: 600; }
+  .pill { display: inline-block; font: 600 22px Menlo, monospace; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 999px; padding: 6px 16px; margin-bottom: 22px; }
+  .pillars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; }
+  .pillar { border-top: 4px solid var(--accent); padding-top: 26px; }
+  .pillar .sym { font-size: 58px; color: var(--accent); }
+  .pillar h3 { font: 600 34px/1.2 "Helvetica Neue", sans-serif; margin: 16px 0 12px; }
+  .pillar p { font-size: 25px; line-height: 1.45; color: #b8c4c0; }
+  .arch { display: flex; align-items: stretch; gap: 0; margin-top: 10px; }
+  .node { flex: 1; border: 2px solid var(--ink); border-radius: 24px; padding: 34px; background: rgba(14,20,22,.8); }
+  .node.acc { border-color: var(--accent); }
+  .node h3 { font: 600 40px "Helvetica Neue", sans-serif; margin-bottom: 14px; }
+  .node p { font: 24px/1.5 Menlo, monospace; color: var(--muted); }
+  .edge { width: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font: 22px/1.4 Menlo, monospace; color: var(--accent2); }
+  .edge::before { content: '⟷'; font-size: 54px; color: var(--accent); }
+  .notes { margin-top: 44px; display: flex; gap: 22px; flex-wrap: wrap; }
+  .notes span { font: 24px Menlo, monospace; color: var(--accent2); background: rgba(255,122,47,.1); border: 1px solid rgba(255,122,47,.35); border-radius: 999px; padding: 10px 22px; }
+  table { border-collapse: collapse; width: 100%; font-size: 31px; }
+  th, td { text-align: left; padding: 22px 26px; border-bottom: 1.5px solid var(--line); }
+  th { font: 600 24px Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  td:first-child { color: var(--muted); }
+  td:last-child { color: var(--ink); }
+  td:last-child b { color: var(--accent); }
+  .task { font: 300 150px/1 Georgia, serif; }
+  .task small { display: block; font: 600 30px Menlo, monospace; color: var(--accent); letter-spacing: .2em; margin-bottom: 30px; }
+  .quote { font: italic 300 40px/1.45 Georgia, serif; color: #cfd8d4; border-left: 4px solid var(--accent); padding-left: 34px; margin-top: 40px; max-width: 1500px; }
+  .verify { margin-top: 40px; font: 30px Menlo, monospace; color: var(--ok); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; margin-top: 40px; }
+  .stat b { display: block; font: 300 92px Georgia, serif; color: var(--accent); }
+  .stat span { font-size: 26px; color: #b8c4c0; }
+</style>
+</head>
+<body>
+<svg class="bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><g id="c"></g></svg>
+
+<section class="slide" data-id="title">
+  <div class="kicker">TrueFoundry Forge-a-thon · Team Outliers</div>
+  <h1>Cartograph.<br>The coding agent<br>that <em>shows its map.</em></h1>
+  <p class="lede">A VS Code extension whose agent loop runs on TrueForge.</p>
+  <div class="meta"><span>github.com/SDP42/tech-foundry-outliers</span><span>Techfest 2026-27 · IIT Bombay</span></div>
+</section>
+
+<section class="slide" data-id="problem">
+  <div class="kicker">The problem</div>
+  <h2>Every AI coding tool fails <em>the same three ways.</em></h2>
+  <div class="grid3">
+    <div class="card"><h3>“It loses track of the file I care about.”</h3><p>Repos are bigger than any context window. What the model sees is <b>decided blindly.</b></p></div>
+    <div class="card"><h3>“It rewrote a function I never asked about.”</h3><p>Edits are whole-file guesses with <b>no scope</b> and no review.</p></div>
+    <div class="card"><h3>“It edited a symbol that doesn’t exist.”</h3><p>Writes hit disk <b>without being checked</b> against the real code.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-id="solution">
+  <div class="kicker">Our solution</div>
+  <h2>Map first. Show everything. <em>Never write without you.</em></h2>
+  <div class="pillars">
+    <div class="pillar"><div class="sym">▲</div><h3>Repo Atlas</h3><p>Symbols, BM25, <b>git co-change</b>, test &amp; doc pairing. Offline, any model.</p></div>
+    <div class="pillar"><div class="sym">≋</div><h3>Context Ledger</h3><p>Every file in the model’s view, why it was chosen, what it cost.</p></div>
+    <div class="pillar"><div class="sym">◐</div><h3>Shadow changeset</h3><p>Edits in an overlay; tests run on a hidden copy; per-hunk review.</p></div>
+    <div class="pillar"><div class="sym">⇄</div><h3>Model relay</h3><p>Retry, then automatic fallback to the next model.</p></div>
+    <div class="pillar"><div class="sym">✓</div><h3>One-step undo</h3><p>Apply is one edit; one command reverts it.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-id="arch">
+  <div class="kicker">Architecture on TrueForge</div>
+  <h2>TrueForge runs the loop. <em>The editor is a tool.</em></h2>
+  <div class="arch">
+    <div class="node"><h3>VS Code</h3><p>Agent panel<br>Inline edit<br>Per-hunk review<br>Model relay</p></div>
+    <div class="edge">HTTP API + SDK<br>streamed events<br>approvals · cancel</div>
+    <div class="node acc"><h3>TrueForge</h3><p>Agent loop · sessions<br>Subagents (scouts)<br>Deferred tools<br>Compaction</p></div>
+    <div class="edge">MCP<br>tool calls</div>
+    <div class="node"><h3>cartograph-editor</h3><p>context_pack · read_file<br>propose_edit<br>run_command (shadow)<br>submit_changeset</p></div>
+  </div>
+  <div class="notes"><span>Tool approval opens the diff review</span><span>Extension never calls a model directly</span><span>Gemini · Groq · Ollama via TrueForge</span></div>
+</section>
+
+<section class="slide" data-id="different">
+  <div class="kicker">Why it’s different</div>
+  <h2>What a typical agent does, <em>and what we do.</em></h2>
+  <table>
+    <tr><th></th><th>Typical agent</th><th>Cartograph</th></tr>
+    <tr><td>Context</td><td>Opaque</td><td><b>Ledger:</b> files, reasons, cost, near misses</td></tr>
+    <tr><td>Finding files</td><td>Embeddings or grep</td><td>Symbols + BM25 + <b>git co-change</b> + pairing</td></tr>
+    <tr><td>Writes</td><td>Straight to disk</td><td><b>Overlay</b>, shadow tests, per-hunk review</td></tr>
+    <tr><td>Model fails</td><td>Error toast</td><td><b>Automatic relay</b> to the next model</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-id="taskA">
+  <div class="task"><small>TASK A · INLINE EDIT</small>One function.<br><em style="color:var(--accent)">Every hunk reviewed.</em></div>
+  <p class="quote">“Treat the values 'off' and 'n' as false as well, case-insensitively, and update the docstring to list every value that is treated as false.”</p>
+</section>
+
+<section class="slide" data-id="taskB">
+  <div class="task"><small>TASK B · AGENT MODE</small>Three files.<br><em style="color:var(--accent)">None named.</em></div>
+  <p class="quote">“Add a new built-in CLI command flask config that prints the loaded application’s configuration as JSON, masking secrets …”</p>
+</section>
+
+<section class="slide" data-id="taskC">
+  <div class="task"><small>TASK C · RESILIENCE</small>The model fails.<br><em style="color:var(--accent)">The work doesn’t.</em></div>
+  <p class="quote">Primary model configured with an invalid key. Repeat Task A.</p>
+</section>
+
+<section class="slide" data-id="outro">
+  <div class="kicker">Cartograph · Team Outliers</div>
+  <h2>Stop guessing. <em>Start surveying.</em></h2>
+  <div class="stats">
+    <div class="stat"><b>3/3</b><span>Task B files found, none named</span></div>
+    <div class="stat"><b>0</b><span>bytes written without review</span></div>
+    <div class="stat"><b>10 ms</b><span>to pack context from 4,000 commits</span></div>
+    <div class="stat"><b>$0</b><span>model cost: free tiers + local</span></div>
+  </div>
+  <div class="meta"><span>github.com/SDP42/tech-foundry-outliers</span><span>Built on TrueForge</span></div>
+</section>
+
+<script>
+  const id = new URLSearchParams(location.search).get('s') || 'title';
+  document.querySelector(`[data-id="${id}"]`).classList.add('on');
+  // static contour lines (same idea as the landing page)
+  const g = document.getElementById('c'); let d = '';
+  for (let k = 0; k < 14; k++) {
+    d += `M-50 ${120 + k * 70}`;
+    for (let x = 0; x <= 2000; x += 40) d += ` L${x} ${(120 + k * 70 + Math.sin(x / 210 + k) * 38 + Math.cos(x / 97 - k * .7) * 16).toFixed(1)}`;
+  }
+  g.innerHTML = `<path d="${d}"/>`;
+</script>
+</body>
+</html>

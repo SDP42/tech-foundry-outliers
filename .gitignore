@@ -23,3 +23,6 @@ cartograph.config.json
 .vscode-test/
 *.log
 dist-test/
+video/build/
+video/recordings/*.mov
+video/recordings/*.mp4

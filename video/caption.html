@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent;width:1920px;height:1080px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+.bar{position:absolute;left:0;right:0;bottom:0;height:92px;background:rgba(7,9,11,.82);border-top:2px solid rgba(255,122,47,.55);display:flex;align-items:center;padding:0 48px;color:#ffd2b0;font-size:34px}
+.bar b{color:#ff7a2f;font-weight:600;margin-right:18px;font-family:Menlo,monospace;font-size:28px;letter-spacing:.12em}
+.ph{position:absolute;inset:0;background:#07090b;display:flex;align-items:center;justify-content:center;color:#ff7a2f;font-size:64px}
+</style></head><body><script>
+const q=new URLSearchParams(location.search);
+document.body.innerHTML = q.get('ph') ? `<div class="ph">${q.get('ph')}</div>` : `<div class="bar"><b>${q.get('k')||''}</b>${q.get('t')||''}</div>`;
+</script></body></html>
