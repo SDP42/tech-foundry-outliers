@@ -72,7 +72,8 @@ def task_clip(task, caption, out):
     trimmed = os.path.join(B, f'trim-{task}.mp4')
     has_audio = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', src],
                                capture_output=True, text=True).stdout.strip() != ''
-    vf = f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x07090b,fps={FPS},format=yuv420p"
+    crop = edits.get('crop')  # "w:h:x:y" in source pixels, e.g. to frame the editor window
+    vf = (f"crop={crop}," if crop else '') + f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x07090b,fps={FPS},format=yuv420p"
     if keep:
         parts = ''.join(f"[0:v]trim={s}:{e},setpts=PTS-STARTPTS[v{i}];" for i, (s, e) in enumerate(keep))
         ff('-i', src, '-filter_complex', parts + ''.join(f'[v{i}]' for i in range(len(keep))) + f'concat=n={len(keep)}:v=1:a=0,{vf}[v]',
