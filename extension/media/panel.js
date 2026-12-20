@@ -36,7 +36,7 @@
   function finishAnswer() { if (answerEl) { answerEl.classList.remove('caret'); answerEl = null; answerText = ''; } }
 
   const handlers = {
-    state(m) { modelEl.textContent = m.model || 'no model'; modelEl.title = 'Relay chain: ' + m.chain.join(' → '); dot.dataset.online = m.trueforge; setBusy(m.busy); },
+    state(m) { modelEl.textContent = (m.model || 'no model').split('/').pop(); modelEl.title = 'Models, in order: ' + m.chain.join(' → '); dot.dataset.online = m.trueforge; setBusy(m.busy); },
     user(m) {
       feed.querySelector('.empty')?.remove();
       turnEl = null;
@@ -96,8 +96,8 @@
     files(m) { renderMentions(m.files); },
     atlas(m) {
       const el = document.getElementById('atlas');
-      el.textContent = m.status === 'indexing' ? 'Atlas: indexing…' : `Atlas: ${m.files} files · ${m.chunks} symbols · ${m.commits} commits`;
-      el.title = m.status === 'ready' ? `Indexed in ${m.ms} ms` : '';
+      el.textContent = m.status === 'indexing' ? 'Mapping files…' : `${m.files} files mapped`;
+      el.title = m.status === 'ready' ? `${m.chunks} symbols and ${m.commits} commits indexed in ${m.ms} ms` : '';
     },
     ledger({ ledger: l }) {
       finishAnswer();
