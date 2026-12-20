@@ -6,7 +6,7 @@ import CountUp from '../reactbits/CountUp';
 const tasks = [
   { name: 'Inline edit', n: 2.4, unit: 'seconds to a proposal', text: 'Select a function and describe the change. The edit stays inside your selection.', cmd: 'FLASK_DEBUG=off python check.py', out: 'False' },
   { name: 'Agent mode', n: 3, unit: 'files found and edited', text: 'One request adds a command, its test and its documentation. The request names no files.', cmd: 'pytest tests/test_cli.py -q', out: '56 passed, 3 skipped' },
-  { name: 'Model failure', n: 3.5, unit: 'seconds, including the switch', text: 'The main model gets an invalid key. Cartograph retries, then moves to the next model.', cmd: 'git status', out: 'nothing to commit, working tree clean' },
+  { name: 'Model failure', n: 5.2, unit: 'seconds, including the switch', text: 'The main model gets an invalid key. Cartograph retries, then moves to the next model.', cmd: 'git status', out: 'nothing to commit, working tree clean' },
 ];
 
 export function Results() {

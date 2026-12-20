@@ -1,0 +1,39 @@
+{
+  "voice": "Rishi",
+  "rate": 176,
+  "scenes": {
+    "hero": ["This is Cartograph, by Team Outliers.", "It is a coding agent for VS Code that shows its map."],
+    "problem": ["Coding agents fail in four familiar ways.", "They miss files that should change together.", "They do not show what they read.", "They write first, and ask later.", "And when one model goes down, the work stops."],
+    "solution": ["Cartograph starts by mapping your repository: every file, every function, and four thousand commits of history.", "From that map it finds the files a request needs, and gives a reason for each one.", "It edits and tests a separate copy.", "Nothing reaches your files until you accept it."],
+    "twin": ["This is that map for Flask, with one tower for every file.", "We ask for a new command, and three files light up: the code, its test, and its documentation.", "Git history links them. When the command line code changes, its test changes with it twenty nine percent of the time.", "That is what makes Cartograph different. It uses history as well as text, and it shows you the evidence."],
+    "layers": ["It runs as a VS Code extension, with eleven tools the agent can call.", "TrueForge runs the agent loop and stores every turn.", "And the models sit in a list, so one can take over from another.", "Tests run on the copy, unknown commands wait for approval, and one undo takes a whole change back."],
+    "outro": ["Cartograph. It maps first, shows its work, and never writes without you.", "Thank you."]
+  },
+  "tasks": {
+    "A": { "seconds": 32, "lines": [
+      ["Task A", "Now the three tasks, running live. Task A is an inline edit."],
+      ["Instruction: Treat", "Flask should treat the words off and n as false."],
+      ["proposal in", "The change is ready in seconds, and stays inside the selected function."],
+      ["must now be False", "We run the check, and off now gives False."] ] },
+    "B": { "seconds": 100, "lines": [
+      ["Task B", "Task B is agent mode. One request, and no files are named."],
+      ["LEDGER", "The ledger shows the test, the code and the docs at the top."],
+      ["PLAN", "The agent reads the code and writes a plan, then edits the copy."],
+      ["rate limited", "We use free models, so it sometimes waits for quota. Those waits are fast forwarded. The clock shows the real time."],
+      ["exit 2", "Here the tests fail on the copy. The agent reads the error and tries again. The real files are still untouched."],
+      ["relay attempt", "Then the quota runs out completely, so Cartograph waits and starts a fresh session."],
+      ["GATE pass", "The tests pass on the copy, so the change goes to review."],
+      ["Check: tests", "Now the checks, on the real files. The tests pass, and the new command is in the help."],
+      ["tutorial/flaskr config", "It prints the settings, and the secret key is hidden."],
+      ["TrueForge session", "TrueForge has stored every turn and tool call of the session."] ] },
+    "C": { "seconds": 32, "lines": [
+      ["Task C", "In Task C we break the main model with an invalid key."],
+      ["relayed", "Cartograph retries once, then switches to the backup model by itself."],
+      ["proposal in", "The same edit arrives, with no help from us."],
+      ["git status", "We did not apply it, and git shows that no file changed."] ] }
+  },
+  "cuts": {
+    "full": ["hero", "problem", "solution", "twin", "layers", "A", "B", "C", "outro"],
+    "submission": ["hero", "problem", "solution", "twin", "A", "B", "C", "outro"]
+  }
+}

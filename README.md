@@ -84,7 +84,15 @@ On activation Cartograph starts its MCP server, registers it with TrueForge as `
 
 ## Models
 
-See [`cartograph.config.example.json`](cartograph.config.example.json). Our development chain: Gemini 2.5 Flash → Groq `openai/gpt-oss-120b` → Gemini 3.5 Flash → local `llama3.1:8b` (Ollama). Free tiers only, so the cost so far is $0. The write-up lists exact usage.
+See [`cartograph.config.example.json`](cartograph.config.example.json). The chain in our recorded runs: Gemini 2.5 Flash → Gemini 3.1 Flash-Lite. Earlier runs also used Groq models and a local `llama3.1:8b` (Ollama). Free tiers only, so the cost so far is $0. The write-up lists exact usage.
+
+## Website
+
+[`site/`](site) holds the website, with a 3D digital twin of Flask built from the real Repo Atlas. Run it with:
+
+```bash
+cd site && npm install && npm run dev -- --port 5180
+```
 
 ## Developer tools
 

@@ -1,4 +1,6 @@
-# Recording guide: Tasks A, B, C (Round 1 video)
+# Recording guide: editor clips of Tasks A, B, C
+
+The finished demo videos come from a live terminal run (`record_terminal.py`, then `make_video.py`). This guide is for the version with screen clips of the editor.
 
 The final video is assembled by `python3 video/build.py`. It adds the narrated intro/outro slides, task title cards, voiceover, captions and crossfades. **You only record three screen clips** and drop them into `video/recordings/` as `taskA.mov`, `taskB.mov`, `taskC.mov`.
 
