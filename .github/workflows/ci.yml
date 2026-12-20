@@ -18,3 +18,5 @@ jobs:
       - run: npm run typecheck --workspace extension
       - run: npm run build --workspace extension
       - run: npm test --workspace extension
+      - run: npm ci && npm run build
+        working-directory: site

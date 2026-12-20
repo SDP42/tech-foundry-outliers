@@ -62,7 +62,7 @@
   <p><b>Team Outliers.</b> Swayam Devendra Panchal (GitHub <code>SDP42</code>) <span class="todo">[TODO: college; other members, colleges, GitHub handles]</span>.</p>
 
   <h2><span class="n">2</span>Starting point</h2>
-  <p><b>From scratch.</b> No fork of Cline, Continue, Roo Code or opencode, and no upstream agent loop: the loop is TrueForge (<code>npx @truefoundry/trueforge@latest</code>). Third-party code only as npm dependencies (TrueForge SDK, MCP SDK, esbuild). MIT licence. TypeScript extension, 48 unit tests, 120+ small commits.</p>
+  <p><b>From scratch.</b> No fork of Cline, Continue, Roo Code or opencode, and no upstream agent loop: the loop is TrueForge (<code>npx @truefoundry/trueforge@latest</code>). Third-party code only as npm dependencies (TrueForge SDK, MCP SDK, esbuild). MIT licence. TypeScript extension, 51 unit tests, 120+ small commits.</p>
 
   <div class="cols3" style="margin:3px 0 2px">
     <div class="card"><b class="k">Complaint → answer</b>“Loses track of the file I care about.” → <b>Context Ledger</b>: every file in the model’s view, why, and its token cost.</div>
@@ -110,7 +110,7 @@
       <ul>
         <li><code>context_pack</code> <code>read_file</code> <code>search_code</code> <code>find_symbol</code> <code>co_changed_files</code> <code>list_dir</code> <code>declare_plan</code> <code>propose_edit</code> <code>create_file</code> <code>run_command</code> <code>submit_changeset</code>.</li>
         <li><b>Tool approval drives review:</b> <code>propose_edit</code> (inline agent) and <code>submit_changeset</code> are in <code>require_approval_for_tools</code>; the decision returns to the model as the tool result.</li>
-        <li><b>Subagents</b> (impl/tests/docs scouts), <b>deferred tool loading</b> (6 of 11 preloaded), <b>compaction</b> at 40k input tokens.</li>
+        <li><b>Subagents</b> (impl/tests/docs scouts), <b>deferred tool loading</b> (7 of 11 preloaded), <b>compaction</b> at 40k input tokens.</li>
       </ul>
     </div>
   </div>

@@ -1,13 +1,11 @@
 // The 3D relief map: a repository as terrain, cut from stacked paper. Scrolling moves it through the story.
-const journey = document.getElementById('journey'), canvas = document.getElementById('map');
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+import * as THREE from 'three';
 
-const THREE = await import('./vendor/three.module.min.js');
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { /* the flat contour map stays */ }
-if (renderer) start();
-
-function start() {
+/** Draws the map in `journey` and keeps it in step with the page. Returns a function that stops it. */
+export function mountMap(journey) {
+  const canvas = journey.querySelector('canvas'), still = matchMedia('(prefers-reduced-motion: reduce)'), off = new AbortController(), on = { signal: off.signal };
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { return () => {}; }
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const random = (seed => () => (seed = seed * 16807 % 2147483647) / 2147483647)(2026);
@@ -24,8 +22,8 @@ function start() {
   }
   const ground = (x, z) => Math.max(0, Math.floor(height(x, z))) * STEP;
 
-  // Tints run from lowland green to summit red, as on a printed relief map.
-  const tints = ['#8fa98a', '#8fa98a', '#a9b98a', '#c8c891', '#e2d39b', '#ecc585', '#e7a661', '#da8040', '#c75c22', '#ad3f0c', '#8f3008'].map(c => new THREE.Color(c));
+  // Tints run from lowland green to summit red, like a relief map seen at night.
+  const tints = ['#1d4a4c', '#1d4a4c', '#245955', '#33695b', '#51785b', '#808659', '#ac8c54', '#d08b49', '#e67d3e', '#f0692d', '#ff5a1f'].map(c => new THREE.Color(c));
 
   /** Slices each grid triangle at every whole level, giving flat terraces with clean vertical walls. */
   function buildTerrain() {
@@ -72,8 +70,8 @@ function start() {
   scene.add(world); world.add(copy);
   const camera = new THREE.PerspectiveCamera(32, 1, .1, 80);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  scene.add(new THREE.HemisphereLight('#fffaf0', '#7d8a78', 1.9));
-  const sun = new THREE.DirectionalLight('#fff1d8', 2.6);
+  scene.add(new THREE.HemisphereLight('#a9c9d6', '#0d1516', 1.15));
+  const sun = new THREE.DirectionalLight('#dbe8ff', 2.1);
   sun.position.set(-6, 9, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 24 });
   scene.add(sun);
@@ -82,11 +80,11 @@ function start() {
   const land = new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }));
   land.castShadow = land.receiveShadow = true;
   const board = (color, w, h, d, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: .9 })); m.position.y = y; m.receiveShadow = m.castShadow = true; return m; };
-  world.add(land, board('#a9c4c0', SX, .16, SZ, -.08), board('#5c4a33', SX + .3, .2, SZ + .3, -.27));
+  world.add(land, board('#15383f', SX, .16, SZ, -.08), board('#3b2a1e', SX + .3, .2, SZ + .3, -.27));
 
   // The working copy: the same terrain printed in blueprint blue.
-  const copyLand = new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, color: '#8fc3dd', roughness: .8 }));
-  const copySheet = board('#5f93b3', SX, .05, SZ, -.03);
+  const copyLand = new THREE.Mesh(terrain, new THREE.MeshStandardMaterial({ vertexColors: true, color: '#7fd0f0', roughness: .8, emissive: '#0d3a4a', emissiveIntensity: .6 }));
+  const copySheet = board('#2b6f8c', SX, .05, SZ, -.03);
   copyLand.castShadow = copySheet.castShadow = true; copyLand.receiveShadow = true;
   copy.add(copyLand, copySheet);
 
@@ -98,9 +96,9 @@ function start() {
     if (height(x, z) < 1.1 || spots.some(s => Math.hypot(s[0] - x, s[1] - z) < .2) || chosenAt.some(s => Math.hypot(s[0] - x, s[1] - z) < .42)) { if (random() < .0005) break; continue; }
     spots.push([x, z]);
   }
-  const dark = new THREE.MeshStandardMaterial({ color: '#26322b', roughness: .6 });
+  const dark = new THREE.MeshStandardMaterial({ color: '#9aa79b', roughness: .6 }), lamp = new THREE.MeshStandardMaterial({ color: '#ffe9b8', emissive: '#ffcf7a', emissiveIntensity: .9 });
   const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(.011, .011, 1, 5).translate(0, .5, 0), dark, spots.length);
-  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 12, 9), dark, spots.length);
+  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 12, 9), lamp, spots.length);
   stems.castShadow = heads.castShadow = true;
   stems.frustumCulled = heads.frustumCulled = false;
   world.add(stems, heads);
@@ -113,15 +111,16 @@ function start() {
     });
     stems.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
   }
-  const picked = new THREE.Color('#d9480f'), passed = new THREE.Color('#1f7a46');
+  const picked = new THREE.Color('#ff7a35'), passed = new THREE.Color('#57d08c');
   const chosen = chosenAt.map(([x, z]) => {
-    const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: picked, roughness: .35 });
+    const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: picked, emissive: picked, emissiveIntensity: .55, roughness: .35 }), glow = new THREE.PointLight(picked, 0, 3.2, 1.6);
+    glow.position.y = 1.1;
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, 1, 8).translate(0, .5, 0), dark), head = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 18), mat);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(.3, .025, 8, 40).rotateX(Math.PI / 2), mat);
     ring.position.y = .03;
     stem.castShadow = head.castShadow = true;
-    g.add(stem, head, ring); g.position.set(x, ground(x, z), z); world.add(g);
-    return { g, stem, head, ring, mat, base: ground(x, z) };
+    g.add(stem, head, ring, glow); g.position.set(x, ground(x, z), z); world.add(g);
+    return { g, stem, head, ring, mat, glow, base: ground(x, z) };
   });
 
   /* ── route between the three files, draped over the hills ── */
@@ -132,10 +131,10 @@ function start() {
     // Each point clears the highest terrace nearby, so the path glides instead of climbing every step.
     return Array.from({ length: 9 }, (_, i) => { const t = i / 9, near = [-.09, -.045, 0, .045, .09].map(d => ground(...at(clamp(t + d)))); const [x, z] = at(t); return new THREE.Vector3(x, Math.max(...near) + .1, z); });
   }).concat(new THREE.Vector3(chosenAt[0][0], ground(...chosenAt[0]) + .1, chosenAt[0][1])), false, 'centripetal');
-  const line = new THREE.Mesh(new THREE.TubeGeometry(route, 260, .035, 7), new THREE.MeshStandardMaterial({ color: '#d9480f', roughness: .5 }));
+  const line = new THREE.Mesh(new THREE.TubeGeometry(route, 260, .035, 7), new THREE.MeshStandardMaterial({ color: '#ff7a35', emissive: '#ff7a35', emissiveIntensity: .5, roughness: .5 }));
   const lineCount = line.geometry.index.count;
-  const scout = new THREE.Mesh(new THREE.ConeGeometry(.1, .28, 4).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#26322b', roughness: .5 }));
-  const scan = new THREE.Mesh(new THREE.BoxGeometry(.03, 1.5, SZ * .96), new THREE.MeshBasicMaterial({ color: '#fffdf7', transparent: true, opacity: .32, depthWrite: false }));
+  const scout = new THREE.Mesh(new THREE.ConeGeometry(.1, .28, 4).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#fff3d6', emissiveIntensity: .4 }));
+  const scan = new THREE.Mesh(new THREE.BoxGeometry(.03, 1.5, SZ * .96), new THREE.MeshBasicMaterial({ color: '#9fe8ff', transparent: true, opacity: .22, depthWrite: false }));
   world.add(line, scout); copy.add(scan);
 
   /* ── camera stops, one per scene ── */
@@ -164,17 +163,17 @@ function start() {
 
   /* ── turning the map by hand ── */
   let spin = 0, spinNow = 0, grab = null, px = 0, py = 0;
-  canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, spin }; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { px = e.clientX / W - .5; py = e.clientY / H - .5; if (grab) spin = grab.spin + (e.clientX - grab.x) / W * 5; wake(); });
-  for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { grab = null; });
-  document.getElementById('tip').hidden = false;
+  canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, spin }; canvas.setPointerCapture(e.pointerId); }, on);
+  canvas.addEventListener('pointermove', e => { px = e.clientX / W - .5; py = e.clientY / H - .5; if (grab) spin = grab.spin + (e.clientX - grab.x) / W * 5; wake(); }, on);
+  for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { grab = null; }, on);
+  journey.querySelector('.tip').hidden = false;
 
   /* ── frame ── */
   const eye = V(0, 0, 0), look = V(0, 0, 0), tip = V(0, 0, 0);
   let p = storyPosition(), born = 0, last = 0, running = false, seen = true, flownTo = -1;
   function frame(now) {
     running = false;
-    if (!seen || document.hidden) return;
+    if (!seen || document.hidden || off.signal.aborted) return;
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; born ||= now;
     const ease = still.matches ? 1 : 1 - Math.exp(-dt * 6), age = still.matches ? 9 : (now - born) / 1000, clock = still.matches ? .4 : now / 1000;
     const target = storyPosition();
@@ -205,7 +204,8 @@ function start() {
       c.g.visible = s > .01; c.g.position.y = c.base + copy.position.y;
       c.stem.scale.y = Math.max(.01, len); c.head.position.y = len + .1; c.head.scale.setScalar(s * (1 + .06 * Math.sin(clock * 2.4 + k) * drift));
       c.ring.scale.setScalar(s * (1 + .15 * Math.sin(clock * 2.4 + k) * drift));
-      c.mat.color.lerp(ok ? passed : picked, still.matches ? 1 : ease);
+      for (const c2 of [c.mat.color, c.mat.emissive, c.glow.color]) c2.lerp(ok ? passed : picked, still.matches ? 1 : ease);
+      c.glow.intensity = s * 7;
     });
     const drawn = smooth(1.5, 2.1, p);
     line.visible = drawn > .01; line.geometry.setDrawRange(0, Math.floor(lineCount * drawn / 3) * 3); line.position.y = copy.position.y;
@@ -229,9 +229,10 @@ function start() {
   }
   function wake() { if (!running && seen) { running = true; requestAnimationFrame(frame); } }
 
-  new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; wake(); }).observe(journey);
-  addEventListener('scroll', wake, { passive: true });
-  document.addEventListener('visibilitychange', () => { last = 0; wake(); });
-  still.addEventListener('change', wake);
+  const ro = new ResizeObserver(resize); ro.observe(canvas);
+  const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; wake(); }); io.observe(journey);
+  addEventListener('scroll', wake, { passive: true, ...on });
+  document.addEventListener('visibilitychange', () => { last = 0; wake(); }, on);
+  still.addEventListener('change', wake, on);
+  return () => { off.abort(); ro.disconnect(); io.disconnect(); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); renderer.dispose(); };
 }

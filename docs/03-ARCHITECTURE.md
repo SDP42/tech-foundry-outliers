@@ -106,7 +106,7 @@ extension/             VS Code extension (TypeScript, esbuild)
   src/inline/          inline edit controller (decorations, CodeLens)
   src/views/           webview provider
   webview/             panel UI (chat, ledger, review, recorder)
-site/                  landing page
+site/                  website (React + Vite, three.js); `npm install && npm run dev` inside it
 scripts/               start-trueforge.sh, setup helpers
 docs/                  problem, idea, architecture, write-up
 cartograph.config.example.json   model chain example (no keys)
