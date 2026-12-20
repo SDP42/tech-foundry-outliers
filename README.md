@@ -108,24 +108,7 @@ The project has 54 unit tests of its own, which run on every push.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  You([You]) -->|request| Ext
-  subgraph VSCode["VS Code extension"]
-    Ext["Panel and diff review"]
-    Atlas["Repo Atlas<br/>files, symbols, git history"]
-    Overlay["Overlay<br/>edits in memory"]
-    Shadow["Shadow copy<br/>tests run here"]
-    MCP["Editor MCP server<br/>11 tools on 127.0.0.1"]
-  end
-  Ext -->|session and turns| TF["TrueForge<br/>agent loop"]
-  TF -->|tool calls| MCP
-  MCP --> Atlas
-  MCP --> Overlay
-  MCP --> Shadow
-  TF -->|model calls| Models["Your model list"]
-  Overlay -->|only what you accept| Disk[("Your files")]
-```
+<img src="docs/images/architecture.svg" alt="Architecture: your request goes from the VS Code panel to TrueForge, which calls your models and the editor tools. The tools use the Repo Atlas, an in-memory overlay and a shadow copy. Only accepted edits reach your files.">
 
 1. **Map.** On startup, the Repo Atlas indexes the files and up to 4,000 commits. Flask takes under half a second.
 2. **Find.** `context_pack` returns the most relevant code within a token budget, with a reason for each item.
