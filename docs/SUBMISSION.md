@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | Public GitHub repo | Agent loop strictly on TrueForge; README with clean-clone setup, how to start TrueForge and load the agent; example model config; licence; no secrets | `github.com/SDP42/tech-foundry-outliers` | ✅ public |
 | PDF write-up (1–3 pages) | 8 headings in order: Team · Starting point · Architecture on TrueForge · How context is selected · Model setup (models, where, cost, how to switch) · Scorecard (criterion → video timestamp → claim) · Tools used · Known limitations | `docs/writeup/writeup.html` → `Cartograph-writeup.pdf` | ✅ 3 pages · fill colleges and video link ⬜ |
-| Demo video (≤ 4 min) | Tasks A, B, C in order, each verified on screen; TrueForge session shown in B; no cut between instruction and diff; public link (YouTube unlisted / Drive "anyone with link") | `video/` → `video/build/cartograph-submission.mp4` | Built from a live terminal run ✅ · editor clips ⬜ · upload ⬜ |
+| Demo video (≤ 4 min) | Tasks A, B, C in order, each verified on screen; TrueForge session shown in B; no cut between instruction and diff; public link (YouTube unlisted / Drive "anyone with link") | `video/` → `video/build/cartograph.mp4` | Built from a live terminal run ✅ · editor clips ⬜ · upload ⬜ |
 
 ## Re-render the write-up PDF
 
@@ -18,10 +18,14 @@
 
 ## Build the video
 
-Record the three tasks live in a terminal (TrueForge running, clean Flask 3.1.3 checkout), then build both cuts with the site running on port 5180:
+Record the three tasks live in a terminal (TrueForge running, clean Flask 3.1.3 checkout), record the narration, then build the video (2:26, one file):
 
 ```bash
 python3 video/record_terminal.py ../flask
+```
+
+```bash
+python3 video/narrate.py
 ```
 
 ```bash

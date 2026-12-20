@@ -206,13 +206,13 @@
   <h2><span class="n">6</span>Scorecard</h2>
   <table>
     <tr><th style="width:17%">Criterion</th><th style="width:7%">Video</th><th>Claim (what is shown on screen)</th></tr>
-<tr><td>A1 Inline edit</td><td>1:10</td><td>Edit of <code>get_debug_flag</code> proposed in 2.4 s, inside the selection only; <code>FLASK_DEBUG=off</code> → <code>False</code>. <i>In the editor: ⌘⇧I, streamed diff, Accept/Reject on every hunk.</i></td></tr>
-<tr><td>A2 Agent mode</td><td>1:36</td><td>No file named; agent finds and edits <code>cli.py</code>, <code>test_cli.py</code>, <code>docs/cli.rst</code>; <code>pytest tests/test_cli.py</code>: 56 passed, 3 skipped; <code>flask config</code> prints masked JSON.</td></tr>
+<tr><td>A1 Inline edit</td><td>1:12</td><td>Edit of <code>get_debug_flag</code> proposed in 2.4 s, inside the selection only; <code>FLASK_DEBUG=off</code> → <code>False</code>. <i>In the editor: ⌘⇧I, streamed diff, Accept/Reject on every hunk.</i></td></tr>
+<tr><td>A2 Agent mode</td><td>1:26</td><td>No file named; agent finds and edits <code>cli.py</code>, <code>test_cli.py</code>, <code>docs/cli.rst</code>; <code>pytest tests/test_cli.py</code>: 56 passed, 3 skipped; <code>flask config</code> prints masked JSON.</td></tr>
 <tr><td>A3 Streaming &amp; cancel</td><td>not shown</td><td>Tokens stream from TrueForge deltas; Esc → <code>sessions.cancel</code>; overlay dropped.</td></tr>
-<tr><td>B1 Context assembly</td><td>1:41</td><td>Context Ledger: budget used, and the reason for every file (text match, symbol, co-change, test-pair, doc-pair).</td></tr>
-<tr><td>B2 Diff safety</td><td>2:43</td><td>Tests pass on the shadow copy before review; nothing is written before approval. <i>In the editor: per-hunk review, one-step apply, undo.</i></td></tr>
-<tr><td>B3 Resilience</td><td>3:15</td><td>Invalid primary key → one retry → automatic switch to the backup model, no user action; <code>git status</code> clean.</td></tr>
-<tr><td>B4 TrueForge depth</td><td>3:10</td><td>TrueForge session with its turns and tool calls. Also used: approval-driven review, subagents, deferred tools, compaction.</td></tr>
+<tr><td>B1 Context assembly</td><td>1:32</td><td>Context Ledger: budget used, and the reason for every file (text match, symbol, co-change, test-pair, doc-pair).</td></tr>
+<tr><td>B2 Diff safety</td><td>1:47</td><td>Tests pass on the shadow copy before review; nothing is written before approval. <i>In the editor: per-hunk review, one-step apply, undo.</i></td></tr>
+<tr><td>B3 Resilience</td><td>2:01</td><td>Invalid primary key → one retry → automatic switch to the backup model, no user action; <code>git status</code> clean.</td></tr>
+<tr><td>B4 TrueForge depth</td><td>1:58</td><td>TrueForge session with its turns and tool calls. Also used: approval-driven review, subagents, deferred tools, compaction.</td></tr>
   </table>
 
   <div class="cols" style="grid-template-columns: 1.15fr 1fr">
@@ -245,7 +245,7 @@
     </div>
     <div>
       <h2 style="margin-top:0"><span class="n">7</span>Tools used</h2>
-      <p>Claude Code (AI coding assistant) for implementation help, debugging and docs; VS Code and Cursor (extension host); TrueForge 0.185.0 local mode; Node 22, TypeScript, esbuild; <code>@modelcontextprotocol/sdk</code>, <code>@truefoundry/trueforge-sdk</code>; Ollama; Google AI Studio, Groq; Chrome headless (PDF, slides); ffmpeg and macOS speech for the video; React, Vite, three.js and React Bits for the website.</p>
+      <p>Claude Code (AI coding assistant) for implementation help, debugging and docs; VS Code and Cursor (extension host); TrueForge 0.185.0 local mode; Node 22, TypeScript, esbuild; <code>@modelcontextprotocol/sdk</code>, <code>@truefoundry/trueforge-sdk</code>; Ollama; Google AI Studio, Groq; Chrome headless (PDF, slides); ffmpeg, three.js and a Gemini text-to-speech voice for the video; React, Vite, three.js and React Bits for the website.</p>
       <h2><span class="n">8</span>Known limitations</h2>
       <ul>
         <li><b>Groq via TrueForge:</b> gpt-oss returns reasoning, the AI SDK echoes it as <code>reasoning_content</code>, Groq rejects it (400). Groq’s <code>include_reasoning:false</code> would fix it, but TrueForge forwards only an allow-list of extra fields for OpenAI-compatible providers (<code>COMPATIBLE_BODY_FIELDS</code>). One-line upstream fix: our Round 2 PR.</li>

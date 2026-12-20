@@ -1,39 +1,51 @@
 {
-  "voice": "Rishi",
-  "rate": 176,
+  "voice": "Sulafat",
+  "model": "gemini-3.8-flash-tts",
+  "style": "Narrate this short film like a warm, natural storyteller talking to a friend: lively, varied intonation, light suspense where the story turns, a smile in the happy parts. Brisk conversational pace. Leave a short pause between lines.",
   "scenes": {
-    "hero": ["This is Cartograph, by Team Outliers.", "It is a coding agent for VS Code that shows its map."],
-    "problem": ["Coding agents fail in four familiar ways.", "They miss files that should change together.", "They do not show what they read.", "They write first, and ask later.", "And when one model goes down, the work stops."],
-    "solution": ["Cartograph starts by mapping your repository: every file, every function, and four thousand commits of history.", "From that map it finds the files a request needs, and gives a reason for each one.", "It edits and tests a separate copy.", "Nothing reaches your files until you accept it."],
-    "twin": ["This is that map for Flask, with one tower for every file.", "We ask for a new command, and three files light up: the code, its test, and its documentation.", "Git history links them. When the command line code changes, its test changes with it twenty nine percent of the time.", "That is what makes Cartograph different. It uses history as well as text, and it shows you the evidence."],
-    "layers": ["It runs as a VS Code extension, with eleven tools the agent can call.", "TrueForge runs the agent loop and stores every turn.", "And the models sit in a list, so one can take over from another.", "Tests run on the copy, unknown commands wait for approval, and one undo takes a whole change back."],
-    "outro": ["Cartograph. It maps first, shows its work, and never writes without you.", "Thank you."]
-  },
-  "tasks": {
-    "A": { "seconds": 32, "lines": [
-      ["Task A", "Now the three tasks, running live. Task A is an inline edit."],
-      ["Instruction: Treat", "Flask should treat the words off and n as false."],
-      ["proposal in", "The change is ready in seconds, and stays inside the selected function."],
-      ["must now be False", "We run the check, and off now gives False."] ] },
-    "B": { "seconds": 100, "lines": [
-      ["Task B", "Task B is agent mode. One request, and no files are named."],
-      ["LEDGER", "The ledger shows the test, the code and the docs at the top."],
-      ["PLAN", "The agent reads the code and writes a plan, then edits the copy."],
-      ["rate limited", "We use free models, so it sometimes waits for quota. Those waits are fast forwarded. The clock shows the real time."],
-      ["exit 2", "Here the tests fail on the copy. The agent reads the error and tries again. The real files are still untouched."],
-      ["relay attempt", "Then the quota runs out completely, so Cartograph waits and starts a fresh session."],
-      ["GATE pass", "The tests pass on the copy, so the change goes to review."],
-      ["Check: tests", "Now the checks, on the real files. The tests pass, and the new command is in the help."],
-      ["tutorial/flaskr config", "It prints the settings, and the secret key is hidden."],
-      ["TrueForge session", "TrueForge has stored every turn and tool call of the session."] ] },
-    "C": { "seconds": 32, "lines": [
-      ["Task C", "In Task C we break the main model with an invalid key."],
-      ["relayed", "Cartograph retries once, then switches to the backup model by itself."],
-      ["proposal in", "The same edit arrives, with no help from us."],
-      ["git status", "We did not apply it, and git shows that no file changed."] ] }
-  },
-  "cuts": {
-    "full": ["hero", "problem", "solution", "twin", "layers", "A", "B", "C", "outro"],
-    "submission": ["hero", "problem", "solution", "twin", "A", "B", "C", "outro"]
+    "night": [
+      "It's eleven at night. Maya asks her coding agent for one small feature.",
+      "Done! it says. So she ships it.",
+      "By morning, the tests are broken, the docs are wrong, and nobody knows which files it touched."
+    ],
+    "lost": [
+      "Her agent wasn't stupid. It was lost.",
+      "It couldn't see the whole project. It wrote first, and asked later.",
+      "And when its model went down, it just stopped."
+    ],
+    "map": [
+      "What it needed was a map. So we built Cartograph.",
+      "This is a real project called Flask. Every tower is one of its files.",
+      "Ask for a new command, and three towers light up: the code, its test, and its documentation.",
+      "How does it know? It reads the project's history, and sees which files change together."
+    ],
+    "truefoundry": [
+      "And what keeps it running? TrueFoundry.",
+      "TrueFoundry builds the gateway that companies use to connect and control their AI: the models, the tools, and the agents, all in one place.",
+      "Its open source engine, TrueForge, runs our agent's loop. Think, use a tool, read the result, and think again.",
+      "Cartograph brings that loop into VS Code."
+    ],
+    "A": [
+      "Now, let's see it work, for real. First, a tiny edit: treat the word off as false.",
+      "Two point four seconds later, there it is. And the check agrees."
+    ],
+    "B": [
+      "Next, the feature that broke Maya's morning. She doesn't name a single file.",
+      "The agent finds all three, makes a plan, and works on a safe copy.",
+      "The tests fail! So it reads the error, and tries again.",
+      "Its free model runs out of quota. It waits, and starts fresh.",
+      "And then, the tests pass. Only now does the change reach her real files.",
+      "Fifty six tests pass, the command works, and her secrets stay hidden.",
+      "TrueForge even kept a record of every step."
+    ],
+    "C": [
+      "Last, the worst case. We break the main model's key.",
+      "Cartograph retries, then switches to a backup by itself.",
+      "Same edit. And not a single file touched."
+    ],
+    "end": [
+      "Tonight, Maya sleeps well.",
+      "Cartograph. The coding agent that shows its map."
+    ]
   }
 }

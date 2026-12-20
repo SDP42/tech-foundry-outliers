@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Cartograph film</title>
+<style>
+:root{--paper:#10191b;--ink:#f0ead8;--muted:#a9b5b0;--line:#33464a;--accent:#ff8a4c;--ok:#7fd6a2;--bad:#ff6f61;--serif:'Iowan Old Style',Palatino,Georgia,serif;--mono:Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--paper);color:var(--ink);font:500 26px system-ui;-webkit-font-smoothing:antialiased}
+canvas{position:absolute;inset:0;width:1920px;height:1080px}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font:650 25px system-ui;text-shadow:0 0 14px #0b1214,0 0 5px #0b1214,0 0 3px #0b1214}
+.tag.chip{padding:7px 15px;border-radius:7px;background:var(--ink);color:#10191b;font:700 21px var(--mono);text-shadow:none}
+#title{position:absolute;left:110px;top:96px;width:980px}
+#title b{display:block;white-space:nowrap;font:600 84px/1.04 var(--serif);letter-spacing:-.02em;text-shadow:0 4px 40px #0b1214}
+#title span{display:block;margin-top:16px;font-size:33px;line-height:1.35;color:#d4d9cf;text-shadow:0 0 16px #0b1214,0 0 6px #0b1214}
+#title.mid{left:0;width:1920px;text-align:center;top:330px}#title.mid b{font-size:150px}
+#list{position:absolute;left:110px;top:150px}#list div{font:600 62px/1.2 var(--serif);margin-bottom:30px;text-shadow:0 2px 24px #0b1214;position:relative;width:max-content}
+#list i{position:absolute;left:-8px;right:-8px;top:54%;height:6px;background:var(--bad);transform-origin:left;border-radius:3px}
+#term{position:absolute;left:56px;top:128px;width:1262px;height:790px;border-radius:14px;background:#0c1315;border:1px solid #3a5054;overflow:hidden;box-shadow:0 50px 120px #0009;transform-origin:40% 50%}
+#bar{height:46px;display:flex;align-items:center;gap:10px;padding:0 18px;background:#1b2a2d;font:600 18px system-ui;color:var(--muted)}#bar u{width:13px;height:13px;border-radius:50%}
+#bar em{margin-left:auto;font:600 18px var(--mono);font-style:normal;color:var(--ink)}#bar s{text-decoration:none;color:#82cdcd;font:600 18px var(--mono)}
+#rows{margin:0;padding:6px 14px;font:16px/23.6px var(--mono);white-space:pre;color:var(--ink)}#rows div{height:23.6px}
+#head{position:absolute;left:60px;top:34px;display:flex;align-items:baseline;gap:22px;font:600 46px var(--serif)}#head small{font:500 26px system-ui;color:var(--muted)}
+#card{position:absolute;left:120px;max-width:1080px;padding:18px 28px;border-radius:12px;background:#f0ead8;color:#10191b;font:700 34px/1.3 var(--mono);box-shadow:0 30px 70px #000b;white-space:pre}
+#card.bad{background:#ff6f61}#card.ok{background:#7fd6a2}#card.warn{background:#ffc46b}
+#cap{position:absolute;left:0;right:0;bottom:46px;text-align:center;font:750 50px/1.2 system-ui;letter-spacing:-.01em}
+#cap p{display:inline-block;margin:0;padding:12px 26px 14px;border-radius:14px;background:rgba(9,15,17,.8)}#cap w{display:inline-block;margin:0 7px;color:#8f9b97}#cap w.on{color:#fff}#cap w.now{color:var(--accent)}
+</style>
+<canvas id="gl" width="1920" height="1080"></canvas><div id="tags"></div><div id="title"><b></b><span></span></div><div id="list"></div>
+<div id="task"><div id="head"><span></span><small></small></div><div id="term"><div id="bar"><u style="background:#ff6f61"></u><u style="background:#ffc46b"></u><u style="background:#7fd6a2"></u><span style="margin-left:10px">Terminal: real recorded run</span><s></s><em></em></div><div id="rows"></div></div><div id="card"></div></div>
+<canvas id="wipe" width="1920" height="1080"></canvas><div id="cap"></div>
+<script src="stage.js"></script>
