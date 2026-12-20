@@ -39,6 +39,13 @@ export function diffLines(a: string[], b: string[]): Hunk[] {
   return hunks;
 }
 
+/** How many lines a change adds and removes; `before` is null for a new file. */
+export function countLines(before: string | null, after: string): { added: number; removed: number } {
+  if (before === null) return { added: after.split('\n').length, removed: 0 };
+  const hunks = diffLines(before.split('\n'), after.split('\n'));
+  return { added: hunks.reduce((n, h) => n + h.newLines.length, 0), removed: hunks.reduce((n, h) => n + h.oldLines.length, 0) };
+}
+
 /** Rebuild text from the original lines, taking the new side only for hunks `take` says yes to. */
 export function applyHunks(original: string[], hunks: Hunk[], take: (h: Hunk) => boolean): string[] {
   const out: string[] = [];

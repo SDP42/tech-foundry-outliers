@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { diffLines, applyHunks, hunkPositions } from '../src/changeset/diff';
+import { diffLines, applyHunks, hunkPositions, countLines } from '../src/changeset/diff';
 
 const a = ['def f():', '    """Doc."""', '    x = 1', '    return x', ''];
 const b = ['def f():', '    """Doc, updated."""', '    x = 1', '    y = 2', '    return x + y', ''];
@@ -30,3 +30,10 @@ test('hunk positions shift with earlier accepted hunks', () => {
 });
 
 test('identical input has no hunks', () => assert.equal(diffLines(a, a).length, 0));
+
+test('line counts ignore unchanged lines between two distant edits', () => {
+  const before = Array.from({ length: 500 }, (_, i) => `line ${i}`);
+  const after = ['first', ...before, 'last'];
+  assert.deepEqual(countLines(before.join('\n'), after.join('\n')), { added: 2, removed: 0 });
+  assert.deepEqual(countLines(null, 'a\nb'), { added: 2, removed: 0 });
+});

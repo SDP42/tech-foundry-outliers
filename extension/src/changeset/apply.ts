@@ -1,20 +1,13 @@
 import * as vscode from 'vscode';
 import * as path from 'node:path';
+import { countLines } from './diff';
 import type { Overlay } from './overlay';
 
 export interface FileSummary { path: string; added: number; removed: number; isNew: boolean }
 
-/** Cheap line-level summary: trims the common prefix/suffix and counts what is left. */
+/** Added and removed lines per file, counted from the same hunks the user reviews. */
 export function summarize(overlay: Overlay): FileSummary[] {
-  return overlay.changedFiles().map(f => {
-    const a = f.before === null ? [] : f.before.split('\n');
-    const b = f.after.split('\n');
-    let s = 0;
-    while (s < a.length && s < b.length && a[s] === b[s]) s++;
-    let e = 0;
-    while (e < a.length - s && e < b.length - s && a[a.length - 1 - e] === b[b.length - 1 - e]) e++;
-    return { path: f.path, added: b.length - s - e, removed: a.length - s - e, isNew: f.before === null };
-  });
+  return overlay.changedFiles().map(f => ({ path: f.path, ...countLines(f.before, f.after), isNew: f.before === null }));
 }
 
 /**
