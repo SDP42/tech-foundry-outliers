@@ -4,6 +4,7 @@ import type { CartographConfig } from '../config';
 import type { Overlay } from '../changeset/overlay';
 import * as path from 'node:path';
 import { summarize } from '../changeset/apply';
+import { showApplied } from '../changeset/history';
 import { ModelRelay, RelayExhaustedError } from '../trueforge/relay';
 import { unwrapToolCall, type RawToolCall } from '../trueforge/toolCall';
 import type { PendingCall } from '../trueforge/turnRunner';
@@ -173,6 +174,7 @@ export class AgentController {
     }
     const perFile = result.files.map(f => `${path.relative(this.root, f.path)}: ${f.applied}/${f.total}`).join(', ');
     this.outcome = `The user reviewed the changeset hunk by hunk and applied ${result.applied} of ${result.total} hunks (${perFile}). It is saved. Do not make further edits; summarise in one or two sentences.`;
+    showApplied(`Cartograph: applied ${result.applied} of ${result.total} hunk(s) in ${result.files.filter(f => f.applied).length} file(s).`);
     this.post({ type: 'approvalResolved', id: call.toolCallId, allow: true });
     return { allow: true };
   }

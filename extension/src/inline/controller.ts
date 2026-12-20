@@ -13,6 +13,7 @@ import { markReviewed } from './reviewed';
 import { partialStringField, proposalFromText } from './partialJson';
 import { buildInlineMessage } from './prompt';
 import { pickInstruction } from '../demo';
+import { showApplied } from '../changeset/history';
 import { runInShadow, pytestSummary, shellQuote } from '../changeset/shadow';
 
 /**
@@ -151,7 +152,7 @@ export class InlineController {
       new Promise<'discarded'>(resolve => this.abort?.signal.addEventListener('abort', () => resolve('discarded'), { once: true })),
     ]);
     if (outcome === 'discarded') { await review.discard(); return 'User rejected every hunk; the file is unchanged. Do not retry.'; }
-    void vscode.window.showInformationMessage(`Cartograph: applied ${outcome.applied} of ${outcome.total} hunk(s) to ${review.file}. Undo with ⌘Z or "Cartograph: Undo Last Applied Changeset".`);
+    showApplied(`Cartograph: applied ${outcome.applied} of ${outcome.total} hunk(s) to ${review.file}.`);
     return `User reviewed the edit in the editor: applied ${outcome.applied} of ${outcome.total} hunks${outcome.rejected ? `, rejected ${outcome.rejected}` : ''}. It is already saved; do not retry.`;
   }
 

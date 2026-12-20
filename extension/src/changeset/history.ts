@@ -15,6 +15,11 @@ export async function undoLastApplied(): Promise<void> {
   void vscode.window.showInformationMessage(ok ? `Cartograph: undid "${last.label}".` : `Cartograph: could not undo "${last.label}"; the files changed since.`);
 }
 
+/** "Applied" message with a working Undo button. */
+export function showApplied(message: string): void {
+  void vscode.window.showInformationMessage(message, 'Undo').then(choice => { if (choice === 'Undo') void undoLastApplied(); });
+}
+
 /** Replace whole documents in one WorkspaceEdit, save them, and return an undo that restores `before`. */
 export async function replaceDocuments(changes: { uri: vscode.Uri; before: string; after: string }[]): Promise<() => Promise<boolean>> {
   const edit = new vscode.WorkspaceEdit();

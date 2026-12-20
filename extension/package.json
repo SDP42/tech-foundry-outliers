@@ -117,6 +117,9 @@
         }
       ]
     },
+    "configurationDefaults": {
+      "diffEditor.codeLens": true
+    },
     "configuration": {
       "title": "Cartograph",
       "properties": {
