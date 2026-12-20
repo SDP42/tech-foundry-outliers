@@ -11,7 +11,7 @@ It finds the files a change needs, tells you why it picked each one, tests its e
 ![Node 22.14+](https://img.shields.io/badge/node-22.14%2B-3d5357)
 ![VS Code 1.95+](https://img.shields.io/badge/VS%20Code-1.95%2B-3d5357)
 
-[Report (PDF)](https://drive.google.com/file/d/1hGaHAM65gwsl8x4cW_yAWdzN2iZc_Yhf/view?usp=sharing) · [Set up](#setup-from-a-clean-clone) · [Results](#results) · [Architecture](#architecture)
+[Watch the demo (2:26)](https://youtu.be/6z1j9CwWAjI) · [Report (PDF)](https://drive.google.com/file/d/1hGaHAM65gwsl8x4cW_yAWdzN2iZc_Yhf/view?usp=sharing) · [Set up](#setup-from-a-clean-clone) · [Results](#results) · [Architecture](#architecture)
 
 <img src="docs/images/map.gif" width="820" alt="3D map of the Flask project. Three files light up for one request: the code, its test and its documentation.">
 

@@ -7,8 +7,8 @@
 | Deliverable | Requirement (PDF + portal) | Where | Status |
 | --- | --- | --- | --- |
 | Public GitHub repo | Agent loop strictly on TrueForge; README with clean-clone setup, how to start TrueForge and load the agent; example model config; licence; no secrets | `github.com/SDP42/tech-foundry-outliers` | ✅ public |
-| PDF write-up (1–3 pages) | 8 headings in order: Team · Starting point · Architecture on TrueForge · How context is selected · Model setup (models, where, cost, how to switch) · Scorecard (criterion → video timestamp → claim) · Tools used · Known limitations | `docs/writeup/writeup.html` → `Cartograph-writeup.pdf` | ✅ 3 pages · fill video link ⬜ |
-| Demo video (≤ 4 min) | Tasks A, B, C in order, each verified on screen; TrueForge session shown in B; no cut between instruction and diff; public link (YouTube unlisted / Drive "anyone with link") | `video/` → `video/build/cartograph.mp4` | Built from a live terminal run ✅ · editor clips ⬜ · upload ⬜ |
+| PDF write-up (1–3 pages) | 8 headings in order: Team · Starting point · Architecture on TrueForge · How context is selected · Model setup (models, where, cost, how to switch) · Scorecard (criterion → video timestamp → claim) · Tools used · Known limitations | `docs/writeup/writeup.html` → `Cartograph-writeup.pdf` | ✅ 3 pages, video link added |
+| Demo video (≤ 4 min) | Tasks A, B, C in order, each verified on screen; TrueForge session shown in B; no cut between instruction and diff; public link (YouTube unlisted / Drive "anyone with link") | `video/` → `video/build/cartograph.mp4` | ✅ built from a live terminal run, public at https://youtu.be/6z1j9CwWAjI |
 
 ## Re-render the write-up PDF
 
