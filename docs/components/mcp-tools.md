@@ -15,7 +15,7 @@ A streamable-HTTP MCP server inside the extension on `127.0.0.1:<random port>`, 
 | `find_symbol(name)` | read-only | – | – | Definitions and references, or similar names |
 | `co_changed_files(path)` | read-only | – | – | Git co-change partners with confidence |
 | `list_dir(path)` | read-only | – | – | Directory listing |
-| `run_command(command)` | write | – | by name (allow-listed auto) | Runs in a shadow copy with the overlay applied |
+| `run_command(command)` | write | ✓ | by name (allow-listed auto) | Runs in a shadow copy with the overlay applied |
 | `submit_changeset(summary)` | write | ✓ | **by name** | Opens per-hunk review; result reports applied/rejected hunks |
 
 "Preloaded" refers to TrueForge's deferred tool loading (`preload_tools`): only the core tools' schemas are sent up front.

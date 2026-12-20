@@ -21,7 +21,7 @@ import { partialStringField, proposalFromText } from '../inline/partialJson';
 async function main() {
   const [root, rel, symbol, instruction, flag] = process.argv.slice(2);
   const repo = path.resolve(__dirname, '../..');
-  const cfg = await loadConfig(repo, 'cartograph.config.json');
+  const cfg = await loadConfig(repo, process.env.CARTOGRAPH_CONFIG ?? 'cartograph.config.json');
   const log = (...a: unknown[]) => console.log('\x1b[2m[inline]\x1b[0m', ...a);
 
   const atlas = new Atlas(root);
@@ -56,10 +56,10 @@ async function main() {
   await relay.run(async (model, signal) => {
     log('model', model);
     const agent = model === cfg.chain[0] ? { name: file.name } : retarget(file, model, cfg.modelParams?.[model]);
-    return runTurn(client, rest, agent, message, {
+    return await runTurn(client, rest, agent, message, {
       onText: c => { reply += c; },
       onEvent: (_e, merged) => {
-        const call = (merged as any)?.toolCalls?.find((c: any) => /propose_edit/.test(c.function?.name ?? ''));
+        const call = (merged as any)?.toolCalls?.find((c: any) => /"new_text"/.test(c.function?.arguments ?? ''));
         const partial = call?.function?.arguments && partialStringField(call.function.arguments, 'new_text');
         if (partial !== undefined && partial.length > streamedChars) { if (!firstAt) firstAt = Date.now(); streamedChars = partial.length; process.stdout.write('.'); }
       },
@@ -69,7 +69,12 @@ async function main() {
         markReviewed(a?.path ?? rel, a?.old_text ?? '', 'User reviewed the edit in the editor: applied all hunks. Do not retry.');
         return { toolCallId: c.toolCallId, threadId: c.threadId, allow: true };
       }),
-    }, { signal, firstTokenTimeoutMs: cfg.relay.firstTokenTimeoutMs });
+    }, { signal, firstTokenTimeoutMs: cfg.relay.firstTokenTimeoutMs }).catch(err => {
+      // Same rule as the editor: once the edit is reviewed, a failed closing remark does not matter.
+      if (proposal === undefined) throw err;
+      log('edit already reviewed; ignoring a failed closing reply');
+      return undefined;
+    });
   }, e => log('relay', e.kind, (e as any).reason ?? (e as any).to ?? ''), new AbortController().signal);
 
   console.log();

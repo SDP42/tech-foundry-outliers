@@ -23,6 +23,7 @@
           "search_code",
           "declare_plan",
           "propose_edit",
+          "run_command",
           "submit_changeset"
         ],
         "require_approval_for_tools": [

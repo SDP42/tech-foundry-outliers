@@ -36,7 +36,7 @@ const DEFAULTS: CartographConfig = {
  * Returns the defaults (no models) when none exists; `source` says which file was used.
  */
 export async function loadConfig(workspaceRoot: string, relPath: string, extra: string[] = []): Promise<CartographConfig & { source?: string }> {
-  const candidates = [path.join(workspaceRoot, relPath), path.join(os.homedir(), '.cartograph', 'config.json'), ...extra];
+  const candidates = [path.resolve(workspaceRoot, relPath), path.join(os.homedir(), '.cartograph', 'config.json'), ...extra];
   for (const file of candidates) {
     let raw: Partial<CartographConfig>;
     try { raw = JSON.parse(await fs.readFile(file, 'utf8')); } catch { continue; }

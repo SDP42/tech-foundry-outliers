@@ -1,5 +1,6 @@
 import { TrueForge, TrueForgeApi, isEventDelta, mergeEventDelta } from '@truefoundry/trueforge-sdk';
 import type { TrueForgeRest } from './rest';
+import { unwrapToolCall } from './toolCall';
 
 type Ev = TrueForgeApi.TurnStreamingEvent;
 
@@ -85,12 +86,12 @@ export async function runTurn(
 
       const calls: PendingCall[] = pending.map(p => {
         const msg = index.get(p.sourceEventId) as unknown as { toolCalls?: any[] } | undefined;
-        const call = msg?.toolCalls?.find(tc => tc.id === p.id);
+        const { name, args } = unwrapToolCall(msg?.toolCalls?.find(tc => tc.id === p.id));
         return {
           threadId: p.threadId,
           toolCallId: p.id,
-          toolName: call?.toolInfo?.name ?? call?.function?.name ?? 'unknown',
-          args: safeJson(call?.function?.arguments),
+          toolName: name,
+          args,
         };
       });
       pending = [];
@@ -121,9 +122,4 @@ async function withWatchdog<T>(p: Promise<T>, ms: number): Promise<T> {
   } finally {
     clearTimeout(t);
   }
-}
-
-function safeJson(s: unknown): unknown {
-  if (typeof s !== 'string') return s;
-  try { return JSON.parse(s); } catch { return s; }
 }

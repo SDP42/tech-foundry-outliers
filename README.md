@@ -79,7 +79,7 @@ On activation Cartograph starts its MCP server, registers it with TrueForge as `
 
 ## Agent definitions (loaded into TrueForge)
 
-- [`agent/cartograph-agent.json`](agent/cartograph-agent.json): agent mode. Subagents on, deferred tool loading (6 core tools preloaded), compaction at 40k input tokens, approval-gated `submit_changeset` and `run_command`.
+- [`agent/cartograph-agent.json`](agent/cartograph-agent.json): agent mode. Subagents on, deferred tool loading (7 core tools preloaded), compaction at 40k input tokens, approval-gated `submit_changeset` and `run_command`.
 - [`agent/cartograph-inline.json`](agent/cartograph-inline.json): inline edit. Lean, no subagents, approval-gated `propose_edit`.
 
 ## Models

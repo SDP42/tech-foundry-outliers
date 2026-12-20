@@ -83,7 +83,7 @@ export class InlineController {
           return await runTurn(this.client, this.rest, agent, message, {
             onText: chunk => { reply += chunk; const text = proposalFromText(reply + '\n```'); if (text !== undefined && !proposed) review.setRegion(text); },
             onEvent: (_ev, merged) => {
-              const call = (merged as { toolCalls?: { function?: { name?: string; arguments?: string } }[] } | undefined)?.toolCalls?.find(c => /propose_edit/.test(c.function?.name ?? ''));
+              const call = (merged as { toolCalls?: { function?: { name?: string; arguments?: string } }[] } | undefined)?.toolCalls?.find(c => /"new_text"/.test(c.function?.arguments ?? ''));
               const partial = call?.function?.arguments && partialStringField(call.function.arguments, 'new_text');
               if (partial !== undefined) review.setRegion(partial);
             },
@@ -108,6 +108,9 @@ export class InlineController {
             },
           }, { signal, firstTokenTimeoutMs: this.cfg.relay.firstTokenTimeoutMs });
         } catch (err) {
+          // The edit is already reviewed and saved (or rejected). Only the model's closing remark failed,
+          // so there is nothing to relay and nothing to report as an error.
+          if (userDecided && !signal.aborted) return undefined;
           if (userDecided) throw Object.assign(err as Error, { noRelay: true });
           throw err;
         }

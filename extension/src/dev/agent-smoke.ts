@@ -23,7 +23,7 @@ const short = (s: unknown, n = 110) => String(s ?? '').replace(/\s+/g, ' ').slic
 async function main() {
   const [root, request, flag] = process.argv.slice(2);
   const repo = path.resolve(__dirname, '../..');
-  const cfg = await loadConfig(repo, 'cartograph.config.json');
+  const cfg = await loadConfig(repo, process.env.CARTOGRAPH_CONFIG ?? 'cartograph.config.json');
   const t0 = Date.now();
   const at = () => dim(`[${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s]`);
 

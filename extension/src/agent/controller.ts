@@ -5,6 +5,7 @@ import type { Overlay } from '../changeset/overlay';
 import * as path from 'node:path';
 import { summarize } from '../changeset/apply';
 import { ModelRelay, RelayExhaustedError } from '../trueforge/relay';
+import { unwrapToolCall, type RawToolCall } from '../trueforge/toolCall';
 import type { PendingCall } from '../trueforge/turnRunner';
 import type { AgentFile } from '../trueforge/bootstrap';
 import { runAgentTask } from './task';
@@ -180,14 +181,14 @@ export class AgentController {
     switch (ev.type) {
       case 'model.message':
         for (const c of merged?.toolCalls ?? []) {
-          this.post({ type: 'toolCall', call: { id: c.id, name: c.toolInfo?.name ?? c.function?.name, args: c.function?.arguments ?? '', threadId: ev.threadId } });
+          this.post({ type: 'toolCall', call: panelCall(c, ev.threadId) });
         }
         break;
       case 'model.message.delta':
         // tool calls stream in as deltas; announce them once their arguments are complete
         if (ev.finishReason === 'tool_calls' || ev.finishReason === 'tool-calls') {
           for (const c of merged?.toolCalls ?? []) {
-            this.post({ type: 'toolCall', call: { id: c.id, name: c.toolInfo?.name ?? c.function?.name, args: c.function?.arguments ?? '', threadId: ev.threadId } });
+            this.post({ type: 'toolCall', call: panelCall(c, ev.threadId) });
           }
         }
         break;
@@ -209,6 +210,12 @@ export class AgentController {
     if (!mentions.length) return text;
     return `${text}\n\n[The user explicitly mentioned: ${mentions.join(', ')}. Read these first.]`;
   }
+}
+
+/** Tool call as the panel shows it: the real tool and its arguments, not the deferred-tools wrapper. */
+function panelCall(c: RawToolCall & { id: string }, threadId: string) {
+  const { name, args } = unwrapToolCall(c);
+  return { id: c.id, name, args: typeof args === 'string' ? args : JSON.stringify(args ?? {}), threadId };
 }
 
 function friendly(err: unknown): string {
