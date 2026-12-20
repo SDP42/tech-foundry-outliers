@@ -1,6 +1,7 @@
-// The page reads fully without this file. It adds the contour drawing, the review demo and copy buttons.
+// The page reads fully without this file. It adds the review demo, the relay demo and copy buttons.
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ── Contour lines behind the hero: marching squares over a few smooth hills ── */
+/* ── Flat contour map: shown until the 3D map is ready, and instead of it where WebGL is missing ── */
 const canvas = document.getElementById('contours');
 const hills = [[.86, .12, .34, 1], [.58, .95, .3, .8], [.08, .9, .26, .7], [.3, .05, .2, .5], [1.02, .75, .22, .6]];
 
@@ -51,6 +52,11 @@ function render(applied = false) {
     b.closest('.hunk').classList.toggle('off', !on);
     b.disabled = applied;
   }
+  // Kept sheets slide up into one pile.
+  let n = 0;
+  const box = document.getElementById('hunks');
+  for (const h of box.children) if (!h.classList.contains('off')) { h.style.setProperty('--stack', `${-(h.offsetTop - box.firstElementChild.offsetTop) + n * 14}px`); h.style.zIndex = ++n; }
+  box.classList.toggle('applied', applied);
   apply.disabled = applied || !kept();
   undo.disabled = !applied;
   statusEl.textContent = applied ? `Applied ${parts(kept())} in one step.` : kept() ? `${parts(kept())} will be applied.` : 'You rejected everything, so nothing will change.';
@@ -59,6 +65,69 @@ for (const b of toggles) b.addEventListener('click', () => { b.setAttribute('ari
 apply.addEventListener('click', () => { render(true); undo.focus(); });
 undo.addEventListener('click', () => { render(); statusEl.textContent = 'Undone. The files are back to how they were.'; apply.focus(); });
 render();
+
+/* ── Relay demo: the request is a train, and a failed model throws the switch ── */
+const rails = document.getElementById('rails'), train = document.getElementById('train'), relayLog = document.getElementById('relay-log');
+const breakSwitch = document.getElementById('break'), send = document.getElementById('send');
+const stopEl = name => rails.querySelector(`.${name}`);
+
+/** Moves the train along part of a track (0 to 1), turned to face the way it is going. */
+function ride(path, from, to, ms) {
+  const total = path.getTotalLength(), put = p => {
+    const sx = rails.clientWidth / 1000, sy = rails.clientHeight / 260;
+    const a = path.getPointAtLength(total * p), b = path.getPointAtLength(Math.min(total, total * p + 2));
+    const back = to < from ? 180 : 0;
+    train.style.transform = `translate(${a.x * sx}px, ${a.y * sy}px) rotate(${Math.atan2((b.y - a.y) * sy, (b.x - a.x) * sx) * 180 / Math.PI + back}deg)`;
+  };
+  train.style.opacity = 1;
+  if (still.matches) { put(to); return Promise.resolve(); }
+  return new Promise(done => {
+    const t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / ms), e = t * t * (3 - 2 * t);
+      put(from + (to - from) * e);
+      t < 1 ? requestAnimationFrame(step) : done();
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function resetRelay() {
+  rails.querySelectorAll('.bad, .good, .live').forEach(e => e.classList.remove('bad', 'good', 'live'));
+  train.style.opacity = 0;
+}
+breakSwitch.addEventListener('click', () => {
+  const on = breakSwitch.getAttribute('aria-checked') !== 'true';
+  breakSwitch.setAttribute('aria-checked', String(on));
+  resetRelay();
+  relayLog.textContent = on ? 'The main model now has a bad key. Send the request to see what happens.' : 'The main model is working again.';
+});
+send.addEventListener('click', async () => {
+  const broken = breakSwitch.getAttribute('aria-checked') === 'true';
+  const main = document.getElementById('rail-main'), backup = document.getElementById('rail-backup');
+  send.disabled = breakSwitch.disabled = true;
+  resetRelay();
+  relayLog.textContent = 'Asking the main model…';
+  await ride(main, 0, .5, 900);
+  if (broken) {
+    stopEl('main').classList.add('bad');
+    relayLog.textContent = 'API key not valid. Cartograph tries once more, then switches.';
+    if (!still.matches) await new Promise(r => setTimeout(r, 900));
+    await ride(main, .5, .19, 700);
+    await ride(backup, .19, .5, 700);
+    stopEl('backup').classList.add('good');
+    await ride(backup, .5, 1, 800);
+    backup.classList.add('live');
+    relayLog.textContent = 'The backup model finished the job. In our test the edit was ready in 3.5 seconds, and no files had changed.';
+  } else {
+    stopEl('main').classList.add('good');
+    await ride(main, .5, 1, 800);
+    main.classList.add('live');
+    relayLog.textContent = 'The main model answered. In our test the edit was ready in 2.4 seconds.';
+  }
+  stopEl('end').classList.add('good');
+  send.disabled = breakSwitch.disabled = false;
+});
 
 /* ── Copy buttons ── */
 for (const b of document.querySelectorAll('.commands button')) {
