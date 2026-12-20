@@ -53,6 +53,9 @@ export async function runAgentTask(o: AgentTaskOptions): Promise<TurnResult & { 
             onSession: id => { if (!sessionId) { sessionId = id; o.onSession?.(id, model); } },
           }), o.submitted());
         } catch (err) {
+          // The changeset is already reviewed. Only the model's closing remark failed, so the task is done:
+          // relaying or retrying here would do all of the work a second time.
+          if (o.submitted() && !signal.aborted) return { output: '' } as TurnResult;
           const msg = err instanceof Error ? err.message : String(err);
           if (!sessionId || signal.aborted || !/\b429\b|rate.?limit|quota/i.test(msg) || rateWaits >= (o.cfg.relay.rateLimitRetries ?? 3)) throw err;
           rateWaits++;
