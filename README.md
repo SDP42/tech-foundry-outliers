@@ -55,10 +55,10 @@ git clone https://github.com/pallets/flask.git ~/flask && git -C ~/flask checkou
 ```
 
 ```bash
-cd ~/flask && python3 -m venv .venv && .venv/bin/pip install -e . pytest
+cd ~/flask && python3 -m venv .venv && .venv/bin/pip install -e . 'pytest<9'
 ```
 
-The editable install matters: without it, `python` may import some other installed Flask and ignore your edits.
+The editable install matters: without it, `python` may import some other installed Flask and ignore your edits. Keep `pytest<9`: newer releases (seen with 9.2) removed an internal that Flask 3.1.3's `tests/test_cli.py` imports, so the suite fails to load.
 
 ### 5. Launch the extension
 
