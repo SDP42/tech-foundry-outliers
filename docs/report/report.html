@@ -177,7 +177,7 @@ svg rect{fill:#1b2a2d;stroke:#5b767b;stroke-width:1.2}svg .hot{stroke:var(--acce
 <h3>Models we used</h3>
 <p>Any model that TrueForge supports can be placed in the list, including a model that runs on your own computer. All our runs used free plans, so the total cost was zero.</p>
 <table><thead><tr><th>Model</th><th>Where it runs</th><th>How we used it</th></tr></thead><tbody>
-<tr><td>Gemini 2.5 Flash</td><td>Google AI Studio</td><td>Main model for Tasks A and B</td></tr>
+<tr><td>Gemini 2.5 Flash</td><td>Google AI Studio</td><td>Main model, Tasks A and B (Google answered as 3.5 Flash-Lite)</td></tr>
 <tr><td>Gemini 3.1 Flash-Lite</td><td>Google AI Studio</td><td>Backup model that took over in Task C</td></tr>
 <tr><td>Qwen and GPT-OSS models</td><td>Groq</td><td>Earlier tests</td></tr>
 <tr><td>Llama 3.1 8B</td><td>Our own laptop, with Ollama</td><td>Earlier tests without the internet</td></tr></tbody></table>
@@ -241,7 +241,7 @@ svg rect{fill:#1b2a2d;stroke:#5b767b;stroke-width:1.2}svg .hot{stroke:var(--acce
 <figure><img src="img/task-c.jpg" alt="Task C recording"><figcaption>Figure 8. The main model fails and the backup model takes over.</figcaption></figure>
 
 <h2 data-n>How we tested it</h2>
-<p>The project has 53 automatic tests, and all of them pass. They also run on GitHub after every change. They cover the parts where a mistake would hurt most.</p>
+<p>The project has 54 automatic tests, and all of them pass. They also run on GitHub after every change. They cover the parts where a mistake would hurt most.</p>
 <table><thead><tr><th style="width:29%">Area</th><th>Examples of what is checked</th></tr></thead><tbody>
 <tr><td>Map and ranking</td><td>The right files come first, the budget is never exceeded, and history follows renamed files</td></tr>
 <tr><td>Edits and review</td><td>Edits stay in memory, unclear edits are refused, and each part can be accepted on its own</td></tr>

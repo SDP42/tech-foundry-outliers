@@ -74,7 +74,7 @@ On activation Cartograph starts its MCP server, registers it with TrueForge as `
 
 - **Inline edit:** select code, press `⌘⇧I`, describe the change, then Accept/Reject hunks in the diff (`⌘⇧↵` applies, `⌘⇧⌫` discards).
 - **Agent mode:** open the Cartograph view in the activity bar and describe the change. Watch the Context Ledger, plan and tool calls stream in; when the agent submits, review each file's hunks and click **Apply accepted hunks**.
-- **Stop:** `Esc` (or the Stop button). **Undo:** "Cartograph: Undo Last Applied Changeset".
+- **Stop:** `Esc` (or the Stop button). **Undo:** the Undo button in the "applied" message (also under the bell icon), or "Cartograph: Undo Last Applied Changeset".
 - **TrueForge session:** the panel's "Session ↗" link opens the run in TrueForge's UI (turns, tool calls, tokens).
 
 ## Agent definitions (loaded into TrueForge)
@@ -84,7 +84,7 @@ On activation Cartograph starts its MCP server, registers it with TrueForge as `
 
 ## Models
 
-See [`cartograph.config.example.json`](cartograph.config.example.json). The chain in our recorded runs: Gemini 2.5 Flash → Gemini 3.1 Flash-Lite. Earlier runs also used Groq models and a local `llama3.1:8b` (Ollama). Free tiers only, so the cost so far is $0. The write-up lists exact usage.
+See [`cartograph.config.example.json`](cartograph.config.example.json). The chain in our recorded runs: Gemini 2.5 Flash → Gemini 3.1 Flash-Lite (checked on 20 December 2026, Google answered `gemini-2.5-flash` requests with `gemini-3.5-flash-lite`). Earlier runs also used Groq models and a local `llama3.1:8b` (Ollama). Free tiers only, so the cost so far is $0. The write-up lists exact usage.
 
 ## Website
 
