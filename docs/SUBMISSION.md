@@ -6,9 +6,9 @@
 
 | Deliverable | Requirement (PDF + portal) | Where | Status |
 | --- | --- | --- | --- |
-| Public GitHub repo | Agent loop strictly on TrueForge; README with clean-clone setup, how to start TrueForge and load the agent; example model config; licence; no secrets | `github.com/SDP42/tech-foundry-outliers` | Code ✅ · **make public** ⬜ |
-| PDF write-up (1–3 pages) | 8 headings in order: Team · Starting point · Architecture on TrueForge · How context is selected · Model setup (models, where, cost, how to switch) · Scorecard (criterion → video timestamp → claim) · Tools used · Known limitations | `docs/writeup/writeup.html` → `Cartograph-writeup.pdf` | Draft ✅ (2 pages) · fill team + timestamps ⬜ |
-| Demo video (≤ 4 min) | Tasks A, B, C in order, each verified on screen; TrueForge session shown in B; no cut between instruction and diff; public link (YouTube unlisted / Drive "anyone with link") | `video/` → `video/build/cartograph-demo.mp4` | Intro/outro/narration/editing ✅ · record 3 task clips ⬜ |
+| Public GitHub repo | Agent loop strictly on TrueForge; README with clean-clone setup, how to start TrueForge and load the agent; example model config; licence; no secrets | `github.com/SDP42/tech-foundry-outliers` | ✅ public |
+| PDF write-up (1–3 pages) | 8 headings in order: Team · Starting point · Architecture on TrueForge · How context is selected · Model setup (models, where, cost, how to switch) · Scorecard (criterion → video timestamp → claim) · Tools used · Known limitations | `docs/writeup/writeup.html` → `Cartograph-writeup.pdf` | ✅ 3 pages · fill colleges, GitHub handles and video link ⬜ |
+| Demo video (≤ 4 min) | Tasks A, B, C in order, each verified on screen; TrueForge session shown in B; no cut between instruction and diff; public link (YouTube unlisted / Drive "anyone with link") | `video/` → `video/build/cartograph-submission.mp4` | Built from a live terminal run ✅ · editor clips ⬜ · upload ⬜ |
 
 ## Re-render the write-up PDF
 
@@ -18,14 +18,14 @@
 
 ## Build the video
 
-Record the clips following [video/RECORDING-GUIDE.md](../video/RECORDING-GUIDE.md), then:
+Record the three tasks live in a terminal (TrueForge running, clean Flask 3.1.3 checkout), then build both cuts with the site running on port 5180:
 
 ```bash
-python3 video/build.py
+python3 video/record_terminal.py ../flask
 ```
-
-## Make the repo public
 
 ```bash
-gh repo edit SDP42/tech-foundry-outliers --visibility public --accept-visibility-change-consequences
+python3 video/make_video.py
 ```
+
+To use screen clips of the editor instead, follow [video/RECORDING-GUIDE.md](../video/RECORDING-GUIDE.md).
