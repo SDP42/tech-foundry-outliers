@@ -1,0 +1,324 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cartograph: project report</title>
+<style>
+:root{--paper:#10191b;--card:#1b2a2d;--ink:#f0ead8;--muted:#b9c4bf;--line:#3d5357;--accent:#ff8a4c;--ok:#7fd6a2}
+@page{size:A4;margin:23mm 20mm 18mm 20mm}
+@page cover{margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact}
+body{margin:0;color:var(--ink);font:12pt/1.42 'Times New Roman',Times,serif}
+p,li{text-align:justify;hyphens:auto;text-wrap:pretty}
+p{margin:0 0 8pt;orphans:2;widows:2}
+h1,h2,h3{font-family:'Times New Roman',Times,serif;font-weight:700;break-after:avoid;line-height:1.15;text-align:left}
+h2{font-size:21pt;margin:17pt 0 8pt;padding-top:9pt;border-top:1px solid var(--accent)}
+h2 span{color:var(--accent);margin-right:8pt}
+h3{font-size:14pt;margin:11pt 0 4pt;color:#ffb48c}
+ul,ol{margin:0 0 8pt;padding-left:18pt}li{margin-bottom:3.5pt}li::marker{color:var(--accent);font-weight:700}
+a{color:#ffa777;text-decoration:none}
+code{font:.82em Menlo,monospace;color:#ffd0b5;hyphens:none}
+pre{font:8.8pt/1.45 Menlo,monospace;background:#0b1214;border:1px solid var(--line);border-left:3px solid var(--accent);padding:8pt 10pt;margin:3pt 0 10pt;white-space:pre-wrap;break-inside:avoid;color:var(--ink)}
+pre b{color:var(--ok);font-weight:400}pre i{color:#ff9f9f;font-style:normal}pre u{color:var(--muted);text-decoration:none}
+table{width:100%;border-collapse:collapse;margin:4pt 0 11pt;font-size:12pt;line-height:1.28}
+th{background:#2a4145;color:#ffb48c;text-align:left;padding:5pt 7pt;border:1px solid var(--line)}
+td{background:rgba(27,42,45,.9);padding:4.5pt 7pt;border:1px solid var(--line);vertical-align:top}
+tr{break-inside:avoid}thead{display:table-header-group}
+.num{white-space:nowrap}
+figure{margin:5pt 0 11pt;break-inside:avoid}figure img,figure svg{display:block;width:100%;border:1px solid var(--line)}figure svg{background:rgba(27,42,45,.9)}
+figcaption,.cap{font-style:italic;color:var(--muted);margin:4pt 0 0;text-align:justify}
+.side{display:grid;grid-template-columns:1fr 61mm;gap:7mm;align-items:start;break-inside:avoid;margin-bottom:8pt}.side figure{margin:3pt 0 0}.side.wide{grid-template-columns:1fr 88mm}
+.note{background:rgba(27,42,45,.95);border:1px solid var(--line);border-left:4px solid var(--accent);padding:8pt 11pt;margin:4pt 0 11pt;break-inside:avoid;text-align:justify}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:6pt 0 11pt;break-inside:avoid}.stats div{background:rgba(27,42,45,.95);border:1px solid var(--line);border-top:3px solid var(--accent);padding:7pt 9pt;line-height:1.2}.stats b{display:block;font-size:22pt;color:var(--ok)}
+svg text{font:16px 'Times New Roman',Times,serif;fill:var(--ink)}svg .b{font-weight:700}svg .m{fill:var(--muted)}svg .o{fill:#ffb48c}
+svg rect{fill:#1b2a2d;stroke:#5b767b;stroke-width:1.2}svg .hot{stroke:var(--accent);stroke-width:2}svg .good{stroke:var(--ok);stroke-width:2}svg path{fill:none;stroke:#a9b5b0;stroke-width:1.4}svg marker path{fill:#a9b5b0;stroke:none}
+/* cover */
+.cover{page:cover;height:296.5mm;position:relative;break-after:page;overflow:hidden}
+.cover .top{position:absolute;left:20mm;right:20mm;top:17mm}
+.cover h1{font-size:46pt;margin:0 0 5mm;line-height:1.02;letter-spacing:-.01em}
+.cover .lede{font-size:16pt;line-height:1.35;width:150mm;text-align:left}
+.brand{font-size:15pt;font-weight:700;display:flex;gap:3mm;align-items:center;margin-bottom:11mm}.brand svg{width:8mm;fill:none;stroke:var(--accent)}.brand svg path{stroke:var(--accent);stroke-width:1.8}
+.brand small{margin-left:auto;font-size:12pt;font-weight:400;color:var(--muted)}
+.cover .sheet{position:absolute;left:20mm;right:20mm;bottom:15mm;background:rgba(27,42,45,.94);border:1px solid var(--line);padding:7mm 8mm 5mm}
+.cover .sheet::after{content:'';position:absolute;right:-1px;bottom:-1px;width:9mm;height:9mm;background:linear-gradient(135deg,var(--line) 50%,var(--paper) 50%)}
+.cover .sheet table{margin:0}.cover .sheet p{margin:0 0 3mm;text-align:left}
+.toc{columns:2;column-gap:10mm;list-style:none;padding:0;margin:0 0 8pt}.toc li{display:flex;gap:2mm;margin:0 0 4pt;break-inside:avoid;text-align:left}.toc i{flex:1;border-bottom:1px dotted #6d8589;margin-bottom:4px}.toc a{color:var(--ink)}.toc b{color:var(--accent);font-weight:700;min-width:6mm}
+</style></head><body>
+
+<section class="cover"><div class="top">
+<div class="brand"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" stroke-linejoin="round"/></svg>Cartograph<small>TrueFoundry Forge-a-thon · Techfest, IIT Bombay</small></div>
+<h1>The coding agent that shows its map.</h1>
+<p class="lede">Project report. Cartograph works inside VS Code. It finds the files a change needs, says why it picked each one, and saves nothing until you approve it.</p></div>
+<div class="sheet"><p><b>Team Outliers</b> · Team ID TM-99579091C59<br>Dwarkadas J. Sanghvi College of Engineering, Mumbai</p>
+<table><thead><tr><th>Member</th><th>Role</th><th>GitHub</th></tr></thead><tbody>
+<tr><td>Jeevesh Bodhani</td><td>Team leader</td><td><a href="https://github.com/vizsh">vizsh</a></td></tr>
+<tr><td>Swayam Devendra Panchal</td><td>Member</td><td><a href="https://github.com/SDP42">SDP42</a></td></tr>
+<tr><td>Shreyas Kale</td><td>Member</td><td><a href="https://github.com/shreyascoder2006">shreyascoder2006</a></td></tr>
+<tr><td>Rishit Lahoti</td><td>Member</td><td><a href="https://github.com/Rishit1105">Rishit1105</a></td></tr></tbody></table>
+<p style="margin:4mm 0 0">Code: <a href="https://github.com/SDP42/tech-foundry-outliers">github.com/SDP42/tech-foundry-outliers</a> · 20 December 2026</p></div></section>
+
+<h2 style="margin-top:0">Contents</h2>
+<ol class="toc" id="toc"></ol>
+
+<h2 data-n>Summary</h2>
+<p>Cartograph is a coding agent: an AI helper that can read a project, change its code and run its tests. It lives inside the VS Code editor. Many agents start editing before they understand the project. Cartograph first draws a map of every file, uses that map to choose what to read, and shows you its choices.</p>
+<p>Every edit then goes to a safe copy instead of your real files. The agent runs the tests on that copy and fixes what fails. Only after that does it ask you to review the change, part by part. The parts you accept are saved together, and one command takes them all back.</p>
+<p>The thinking loop behind the agent runs on TrueForge, the open source agent engine from TrueFoundry. We wrote the parts around it: the map, the safe copy, the review screen and the automatic switch to a backup model. We tested the result on Flask 3.1.3, a well-known Python project with about 17,000 lines of code.</p>
+<div class="stats"><div><b>173</b>files mapped in under half a second</div><div><b>2.4 s</b>to propose a single-function edit</div><div><b>3 of 3</b>right files found with none named</div><div><b>56</b>Flask command tests passed, 3 skipped</div></div>
+
+<h2 data-n>The problem</h2>
+<p>An AI model can only read a limited amount of text at once. This limit is called its context window, and it is measured in tokens, which are small pieces of words. Flask alone is roughly 170,000 tokens of Python, which is more than many models can hold. So an agent must choose which files to read. Most of the trouble starts with that choice.</p>
+<ul>
+<li><b>The agent loses track of the right files.</b> You ask for a new command. The code is changed, but its test and its documentation are forgotten, because nobody named them.</li>
+<li><b>The agent does not say what it read.</b> The answer sounds sure, but you cannot tell which files it is based on or what was left out.</li>
+<li><b>The agent changes things you did not ask for.</b> It may rewrite a nearby function, or edit a function that does not exist.</li>
+<li><b>The agent saves first and asks later.</b> Half-finished edits land in your project. If you stop it in the middle, you have to clean up by hand.</li>
+<li><b>The agent stops when its model stops.</b> A free limit runs out, a key expires or a server is busy, and the work is lost.</li></ul>
+<p>The Forge-a-thon puts the same problem as one challenge: build an agent inside the editor that finds the right code in a large project, makes a change across several files without being told which ones, shows every change before it is saved, and keeps working when its model fails. Each part of that challenge became one part of Cartograph.</p>
+<table><thead><tr><th style="width:38%">What the challenge asks</th><th>What we built</th></tr></thead><tbody>
+<tr><td>Find the right code</td><td>The <b>Repo Atlas</b>, a map of the project, and the <b>Context Ledger</b>, which shows each chosen file and why</td></tr>
+<tr><td>Change several files nobody named</td><td><b>Agent mode</b>, which uses the project's own history to find files that change together</td></tr>
+<tr><td>Show changes before saving</td><td>A <b>safe copy</b> with automatic tests, then a review where you accept or reject each part</td></tr>
+<tr><td>Survive a model failure</td><td>The <b>Model Relay</b>, which retries and then moves to the next model by itself</td></tr></tbody></table>
+
+<h2 data-n>TrueFoundry and TrueForge</h2>
+<p><b>TrueFoundry</b> is a company that helps other companies run AI safely in their own products. Its main product is a gateway: one controlled door between a company's apps and the AI they use. The site lists separate gateways for AI models, for tools and for agents [1]. With one door, a company can manage access in one place instead of in every app.</p>
+<p><b>TrueForge</b> is TrueFoundry's agent harness. A model can reason, but it cannot open a file or run a test by itself. A harness is the program around the model that does this. It sends your request to the model, runs the tool the model asks for, gives back the result, and repeats until the work is done. TrueFoundry runs TrueForge in its own production systems and released it as open source in August 2026 under the MIT licence [2]. One command starts it on your own computer, and it keeps a record of every session that you can open in a browser.</p>
+<figure><svg viewBox="0 0 643 176"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+<rect x="14" y="52" width="122" height="52"/><text x="75" y="83" text-anchor="middle" class="b">Your request</text>
+<rect class="hot" x="184" y="52" width="122" height="52"/><text x="245" y="74" text-anchor="middle" class="b">Think</text><text x="245" y="94" text-anchor="middle" class="m">the model</text>
+<rect x="350" y="52" width="122" height="52"/><text x="411" y="74" text-anchor="middle" class="b">Use a tool</text><text x="411" y="94" text-anchor="middle" class="m">read, edit, test</text>
+<rect class="good" x="510" y="52" width="119" height="52"/><text x="569" y="74" text-anchor="middle" class="b">Finished</text><text x="569" y="94" text-anchor="middle" class="m">you review</text>
+<path d="M136 78H183" marker-end="url(#a)"/><path d="M306 78H349" marker-end="url(#a)"/><path d="M411 104V142H245V106" marker-end="url(#a)"/><path d="M245 52V24H569V51" marker-end="url(#a)"/>
+<text x="328" y="163" text-anchor="middle" class="m">read the result and think again</text><text x="407" y="17" text-anchor="middle" class="m">nothing left to do</text></svg>
+<figcaption>Figure 1. The loop that TrueForge runs. Cartograph supplies the tools and the review.</figcaption></figure>
+<p>The contest requires the agent loop to run on TrueForge, and ours does. Cartograph never calls an AI model directly. It sends work to TrueForge, which runs on the same computer, and TrueForge calls the model. We did not copy or extend another coding agent.</p>
+
+<h2 data-n>How Cartograph works</h2>
+<p>Cartograph has three parts. The <b>extension</b> is what you see in VS Code: the side panel, the review and the keyboard shortcuts. The <b>tool server</b> is a small local service inside the extension that gives the agent eleven tools, such as reading a file or proposing an edit. <b>TrueForge</b> runs the loop between them and the model. Tools are offered through MCP (Model Context Protocol), a common standard for connecting AI to tools.</p>
+<figure><svg viewBox="0 0 643 330">
+<rect x="14" y="14" width="240" height="138"/><text x="28" y="38" class="b">Cartograph in VS Code</text><text x="28" y="62" class="m">Panel, review and shortcuts</text><text x="28" y="84" class="m">Map of the project</text><text x="28" y="106" class="m">11 tools for the agent</text><text x="28" y="128" class="m">Model Relay</text>
+<rect x="350" y="14" width="129" height="138"/><text x="364" y="38" class="b">TrueForge</text><text x="364" y="62" class="m">Runs the loop</text><text x="364" y="84" class="m">Asks approval</text><text x="364" y="106" class="m">Keeps a record</text>
+<rect x="536" y="14" width="93" height="138"/><text x="550" y="38" class="b">Models</text><text x="550" y="62" class="m">Main</text><text x="550" y="84" class="m">Backup</text>
+<path d="M254 60H349" marker-end="url(#a)"/><text x="301" y="52" text-anchor="middle" class="m">request</text><path d="M350 112H255" marker-end="url(#a)"/><text x="301" y="104" text-anchor="middle" class="m">tool calls</text><path d="M480 84H535" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M134 152V219" marker-end="url(#a)"/><text x="146" y="192" class="m">proposed edits</text>
+<rect x="14" y="220" width="180" height="84"/><text x="28" y="246" class="b">Safe copy</text><text x="28" y="268" class="m">Edits and tests</text><text x="28" y="290" class="m">happen here</text>
+<rect class="hot" x="250" y="220" width="170" height="84"/><text x="264" y="246" class="b">Your review</text><text x="264" y="268" class="m">Accept or reject</text><text x="264" y="290" class="m">each part</text>
+<rect class="good" x="476" y="220" width="153" height="84"/><text x="490" y="246" class="b">Your files</text><text x="490" y="268" class="m">Saved together,</text><text x="490" y="290" class="m">one undo step</text>
+<path d="M194 262H249" marker-end="url(#a)"/><path d="M420 262H475" marker-end="url(#a)"/></svg>
+<figcaption>Figure 2. The parts of Cartograph. The only way to your files is through your review.</figcaption></figure>
+<h3>Two ways to use it</h3>
+<p><b>Inline edit</b> is for a small change in one place. Select some code, or place the cursor inside a function, press the shortcut and describe the change. The result appears as a before-and-after view. It is limited to the code you selected.</p>
+<p><b>Agent mode</b> is for a whole feature. Describe it in the side panel without naming any file. The agent finds the files, makes a plan, edits, tests and asks for your review.</p>
+<h3>One agent request, step by step</h3>
+<ol>
+<li><b>Ask.</b> You write a request. Cartograph opens a session in TrueForge, and the answer appears word by word.</li>
+<li><b>Look at the map.</b> The agent asks for the most useful code. The Context Ledger shows what it received.</li>
+<li><b>Plan.</b> Before its first edit, it lists the files it wants to change and the reason for each. The list appears as a checklist.</li>
+<li><b>Explore.</b> For wider questions it can send out helper agents, called scouts. They return only file names and line numbers.</li>
+<li><b>Edit.</b> Each edit must quote the existing text exactly. If that text is not in the file, the edit is refused and the closest real lines are sent back, so the agent cannot change code that does not exist.</li>
+<li><b>Test.</b> The agent runs tests on the safe copy and reads the result.</li>
+<li><b>Submit.</b> Cartograph runs the related tests once more. If they fail, the change goes back to the agent, not to you.</li>
+<li><b>Review.</b> Every changed file opens as a before-and-after view. You accept or reject each part.</li>
+<li><b>Apply.</b> The accepted parts are saved in one step, and the agent is told what you accepted.</li></ol>
+
+<h2 data-n>Finding the right files</h2>
+<p>The map is called the Repo Atlas. It is built on your own computer and needs no AI model. For Flask it covers 173 files, split into 2,173 small sections, and 4,000 past changes from the project's git history. Building it took between 0.2 and 0.5 seconds in our runs. Choosing files for one request takes about 10 milliseconds.</p>
+<h3>Five clues</h3>
+<p>Cartograph looks for five kinds of clue and combines them into one ranking. A file that appears in several lists rises to the top. Each file keeps the reasons it was picked, so you can check them.</p>
+<table><thead><tr><th style="width:25%">Clue</th><th>What it means</th><th style="width:34%">Example in Flask</th></tr></thead><tbody>
+<tr><td>You named it</td><td>You typed @ and a file or function name</td><td><code>@cli.py</code></td></tr>
+<tr><td>Same words</td><td>The section uses words from your request; rare words count more</td><td>"command" appears in <code>cli.py</code></td></tr>
+<tr><td>Same names</td><td>A function or class name matches your request</td><td><code>routes_command</code></td></tr>
+<tr><td>Changes together</td><td>People often edited these files in the same commit</td><td><code>test_cli.py</code> with <code>cli.py</code>, 29%</td></tr>
+<tr><td>Natural pair</td><td>The test file or the documentation page that belongs to a source file</td><td><code>docs/cli.rst</code> for <code>cli.py</code></td></tr></tbody></table>
+<p>The fourth clue is the most important one for us. In Flask, when <code>cli.py</code> changes, <code>tests/test_cli.py</code> changes with it 29% of the time and <code>docs/cli.rst</code> 12% of the time. This history is how Cartograph can find a test or a documentation page that the request never mentions.</p>
+<h3>Reading within a limit</h3>
+<p>The chosen files must fit a token budget, so not every file is sent in full. The best matches arrive as complete sections of code. The next ones arrive as an outline, with only the names and short descriptions of their functions. The rest are listed by path alone. The agent learns that many files exist while paying for only a few, and it can open any of them later.</p>
+<div class="side"><div><h3 style="margin-top:0">The Context Ledger</h3>
+<p>The ledger is the part of the panel that makes all this visible. For every file it shows the reasons it was chosen and how many tokens it used. A bar shows how much of the budget is spent. The files that just missed the cut are listed at the bottom.</p>
+<p>This matters when the agent gets something wrong. With other tools you must guess what it was thinking. Here you can see that a file was missing, add it with an @ mention, and ask again.</p>
+<p>For Task B, the real run ranked exactly three files first: the test, the code and the documentation. Those were the three files the change needed, although the request named none of them.</p></div>
+<figure><img src="img/ledger.jpg" alt="Context Ledger"><figcaption>Figure 3. The ledger in our preview page (sample data).</figcaption></figure></div>
+<p class="cap" style="margin-bottom:4pt">Files chosen for the Task B request with a budget of 4,000 tokens</p>
+<table><thead><tr><th style="width:26%">File</th><th style="width:13%">Sent</th><th style="width:11%">Tokens</th><th>Reasons</th></tr></thead><tbody>
+<tr><td><code>tests/test_cli.py</code></td><td>In full</td><td>493</td><td>Words, names, history (29%), its test</td></tr>
+<tr><td><code>src/flask/cli.py</code></td><td>In full</td><td>3,359</td><td>Words, names</td></tr>
+<tr><td><code>docs/cli.rst</code></td><td>Path only</td><td>120</td><td>Words, history (12%), its documentation</td></tr></tbody></table>
+
+<p>Three more files just missed the cut: <code>app.py</code>, <code>sansio/app.py</code> and <code>test_basic.py</code>. The ledger lists them too, so you can add one if the agent needs it.</p>
+
+<h2 data-n>Keeping your files safe</h2>
+<p>The agent has no tool that writes to your project. Its edits stay in memory. When it reads a file again it sees its own edits, so later steps build on earlier ones, but the file on disk is still the original.</p>
+<figure><svg viewBox="0 0 643 172">
+<rect x="10" y="30" width="112" height="60"/><text x="66" y="56" text-anchor="middle" class="b">Edit</text><text x="66" y="77" text-anchor="middle" class="m">in memory</text>
+<rect x="166" y="30" width="112" height="60"/><text x="222" y="56" text-anchor="middle" class="b">Test</text><text x="222" y="77" text-anchor="middle" class="m">on a copy</text>
+<rect class="hot" x="332" y="30" width="130" height="60"/><text x="397" y="56" text-anchor="middle" class="b">You review</text><text x="397" y="77" text-anchor="middle" class="m">part by part</text>
+<rect class="good" x="514" y="30" width="119" height="60"/><text x="573" y="56" text-anchor="middle" class="b">Saved</text><text x="573" y="77" text-anchor="middle" class="m">one undo step</text>
+<path d="M122 60H165" marker-end="url(#a)"/><path d="M278 60H331" marker-end="url(#a)"/><path d="M462 60H513" marker-end="url(#a)"/><path d="M222 90V132H66V92" marker-end="url(#a)"/>
+<text x="304" y="52" text-anchor="middle" class="m">pass</text><text x="144" y="153" text-anchor="middle" class="o">fail: back to the agent</text><text x="487" y="52" text-anchor="middle" class="m">accept</text><text x="397" y="132" text-anchor="middle" class="m">Esc at any time: edits are dropped</text></svg>
+<figcaption>Figure 4. The path of every edit.</figcaption></figure>
+<h3>The test gate</h3>
+<p>When the agent says it is done, Cartograph works out which tests belong to the changed files. It copies the project to a temporary folder, adds the edits and runs those tests there. If they fail, the submission is refused and the error is sent back to the agent. This has caught a real mistake. A small local model, llama3.1 8B, once broke Task A by moving the closing quotes of a comment, so the function returned nothing. All five related tests failed on the copy, and nothing had been saved.</p>
+<h3>Review and undo</h3>
+<p>A change is split into small parts called hunks. Each has its own Accept and Reject button. Accepted hunks are applied as one single edit, so either all of them are saved or none are. The command "Cartograph: Undo Last Applied Changeset" takes the whole change back.</p>
+<h3>Security rules</h3>
+<table><thead><tr><th style="width:24%">Risk</th><th>What Cartograph does</th></tr></thead><tbody>
+<tr><td>Leaving the project</td><td>Paths and links that point outside the project are refused, and so is everything inside the <code>.git</code> folder.</td></tr>
+<tr><td>Dangerous commands</td><td>Only single, simple commands such as <code>pytest</code>, <code>ls</code> or <code>git status</code> run without asking, and only on the copy. Anything else needs your approval.</td></tr>
+<tr><td>Leaking keys</td><td>The agent cannot open Cartograph's key file or private <code>.env</code> files. Commands do not receive passwords or keys from your computer's settings.</td></tr>
+<tr><td>Other programs</td><td>The tool server listens only on your own computer and needs a random password that changes at every start.</td></tr></tbody></table>
+<div class="note"><b>Known limit.</b> The safe copy protects your files, but it is not a sealed box. Tests written by the agent run with your own user rights before you review them. Use Cartograph only on projects you trust.</div>
+
+<h2 data-n>When a model fails</h2>
+<p>TrueForge uses one model for each agent. We added the Model Relay, which works through an ordered list of models that you choose. If the first one fails, the same request moves to the next one without any action from you. This is safe because a failed attempt only ever touched the edits in memory.</p>
+<table><thead><tr><th style="width:40%">What happens</th><th>What the relay does</th></tr></thead><tbody>
+<tr><td>Wrong key, server error or no answer within 20 seconds</td><td>Waits about a second, tries once more, then moves to the next model</td></tr>
+<tr><td>Limit for this minute reached</td><td>Waits about 35 seconds and continues with the same model, up to two times by default</td></tr>
+<tr><td>Limit reached in the middle of a task</td><td>Waits, then continues the same session with the edits made so far</td></tr>
+<tr><td>A model has just failed</td><td>Skips it for five minutes, so the next request does not wait for it</td></tr>
+<tr><td>Every model fails</td><td>Shows one clear message; your files are unchanged</td></tr></tbody></table>
+<h3>Models we used</h3>
+<p>Any model that TrueForge supports can be placed in the list, including a model that runs on your own computer. All our runs used free plans, so the total cost was zero.</p>
+<table><thead><tr><th>Model</th><th>Where it runs</th><th>How we used it</th></tr></thead><tbody>
+<tr><td>Gemini 2.5 Flash</td><td>Google AI Studio</td><td>Main model for Tasks A and B</td></tr>
+<tr><td>Gemini 3.1 Flash-Lite</td><td>Google AI Studio</td><td>Backup model that took over in Task C</td></tr>
+<tr><td>Qwen and GPT-OSS models</td><td>Groq</td><td>Earlier tests</td></tr>
+<tr><td>Llama 3.1 8B</td><td>Our own laptop, with Ollama</td><td>Earlier tests without the internet</td></tr></tbody></table>
+
+<p>The order of the list is your choice. Put the strongest model first and the most dependable one last. A local model is a good last choice, because it has no usage limit and works without the internet.</p>
+
+<h2 data-n>How we use TrueForge</h2>
+<p>We tried to use TrueForge's own features wherever they fit, and to build only what it does not offer. The table lists each feature and the job it does in Cartograph.</p>
+<table><thead><tr><th style="width:27%">TrueForge feature</th><th>What we use it for</th></tr></thead><tbody>
+<tr><td>Sessions and turns</td><td>Each request is a session. It can be opened in TrueForge's own web page, with every step and tool call.</td></tr>
+<tr><td>Live events</td><td>Text appears in the panel as the model writes it. Inline edits appear in the same way.</td></tr>
+<tr><td>Tool approval</td><td>TrueForge pauses when the agent submits its change. That pause opens our review, and your decision is returned as the tool's result.</td></tr>
+<tr><td>Helper agents</td><td>Scouts explore the code, the tests and the documentation in parallel, so the main agent's memory stays clean.</td></tr>
+<tr><td>Tools on demand</td><td>Seven of the eleven tools are loaded at the start. The other four load only when needed, which saves tokens.</td></tr>
+<tr><td>Compaction</td><td>When a long task passes 40,000 tokens, older steps are shortened so that the work can continue.</td></tr>
+<tr><td>Cancel</td><td>Pressing Esc stops the model. The edits in memory are dropped.</td></tr></tbody></table>
+<h3>The eleven tools</h3>
+<table><thead><tr><th style="width:37%">Tool</th><th>What the agent can do with it</th></tr></thead><tbody>
+<tr><td><code>context_pack</code></td><td>Get the most useful code for a request, within a budget</td></tr>
+<tr><td><code>read_file</code>, <code>list_dir</code></td><td>Open a file, including its own edits, or list a folder</td></tr>
+<tr><td><code>search_code</code>, <code>find_symbol</code></td><td>Search for text, or find where a name is defined and used</td></tr>
+<tr><td><code>co_changed_files</code></td><td>See which files usually change together</td></tr>
+<tr><td><code>declare_plan</code></td><td>List the files it will change, and why</td></tr>
+<tr><td><code>propose_edit</code>, <code>create_file</code></td><td>Suggest a change or a new file; neither is written to disk</td></tr>
+<tr><td><code>run_command</code></td><td>Run a command on the safe copy</td></tr>
+<tr><td><code>submit_changeset</code></td><td>Finish, run the test gate and ask for your review</td></tr></tbody></table>
+
+<p>TrueForge does not offer everything an editor needs. It does not switch to another model when one fails, it does not search a project, and it has no review screen or undo. Those are the parts we built. Cartograph adds them from the outside, through TrueForge's public interface, so we did not have to change TrueForge itself.</p>
+
+<h2 data-n>Results</h2>
+<p>The contest sets three fixed tasks on Flask 3.1.3. We ran all three live in a terminal on 20 December 2026 and recorded them. All three passed.</p>
+<table><thead><tr><th>Task</th><th>Goal</th><th>Result</th><th>Time</th></tr></thead><tbody>
+<tr><td>A</td><td>Edit one function</td><td>Passed: "off" now counts as false</td><td class="num">2.4 s to a proposal</td></tr>
+<tr><td>B</td><td>Build a feature, no files named</td><td>Passed: 3 files changed, 56 tests passed, 3 skipped</td><td class="num">5 min 43 s</td></tr>
+<tr><td>C</td><td>Continue with a broken model</td><td>Passed: backup model took over, no file changed</td><td class="num">5.2 s to a proposal</td></tr></tbody></table>
+<h3>Task A: edit one function</h3>
+<p><b>Request:</b> "Treat the values 'off' and 'n' as false as well, case-insensitively, and update the docstring to list every value that is treated as false."</p>
+<p>Flask has a small function that decides whether debug mode is on. Before the change, setting debug to "off" still turned it on, because "off" was not on its list of false values. Cartograph proposed two parts: one for the description and one for the code. After the change, the same check printed False.</p>
+<pre><u>src/flask/helpers.py, function get_debug_flag</u>
+<i>-    return bool(val and val.lower() not in {"0", "false", "no"})</i>
+<b>+    return bool(val and val.lower() not in {"0", "false", "no", "off", "n"})</b></pre>
+<figure><img src="img/task-a.jpg" alt="Task A recording"><figcaption>Figure 5. Task A in our video. The terminal text is the real recorded run.</figcaption></figure>
+<h3>Task B: build a feature</h3>
+<p><b>Request:</b> "Add a new built-in CLI command flask config that prints the loaded application's configuration as JSON, masking the values of any key containing SECRET, PASSWORD, TOKEN or KEY as "***". It must appear in flask --help, be covered by a test, and be documented alongside the other built-in commands."</p>
+<p>The request names no file. The agent changed three: <code>src/flask/cli.py</code> for the command, <code>tests/test_cli.py</code> for its test and <code>docs/cli.rst</code> for its documentation. The log below shows the important moments. The number is the time in seconds since the start.</p>
+<pre>[  0.2s] atlas: 173 files, 2173 chunks, 4000 commits
+[  2.2s] ledger 3990/4000 tokens: test_cli.py, cli.py, cli.rst
+[ 19.8s] plan: cli.py, test_cli.py, cli.rst
+[ 24.0s] <i>rate limited: waiting, then continuing the same session</i>
+[120.3s] <i>pytest tests/test_cli.py on the safe copy: failed, sent back to the agent</i>
+[182.9s] <i>free quota used up: waiting</i>
+[217.9s] second attempt starts
+[340.7s] <b>test gate passed: 56 passed, 3 skipped</b>
+[340.8s] <b>applied 4 of 4 hunks across 3 files</b></pre>
+<figure><img src="img/task-b-fail.jpg" alt="Task B tests failing on the safe copy"><figcaption>Figure 6. The first tests fail on the safe copy. The real files are not touched.</figcaption></figure>
+<div class="side wide"><div><p>Most of the time was spent waiting for the limits of the free plan. The first attempt used up its quota, and a second attempt finished the work. We show this openly because it is what free models are like in real use.</p><p>At the end, the new command printed Flask's settings as JSON, with the secret values replaced by three stars.</p></div>
+<figure><img src="img/task-b-done.jpg" alt="Output of flask config"><figcaption>Figure 7. The secret key is hidden.</figcaption></figure></div>
+<h3>Task C: continue with a broken model</h3>
+<p><b>Setup:</b> the request is the same as in Task A, but the main model has an invalid key.</p>
+<p>The main model refused the request. Cartograph tried once more, then moved to the backup model by itself, and a proposal was ready after 5.2 seconds. It was not applied, and <code>git status</code> confirmed that no file had changed.</p>
+<figure><img src="img/task-c.jpg" alt="Task C recording"><figcaption>Figure 8. The main model fails and the backup model takes over.</figcaption></figure>
+
+<h2 data-n>How we tested it</h2>
+<p>The project has 53 automatic tests, and all of them pass. They also run on GitHub after every change. They cover the parts where a mistake would hurt most.</p>
+<table><thead><tr><th style="width:29%">Area</th><th>Examples of what is checked</th></tr></thead><tbody>
+<tr><td>Map and ranking</td><td>The right files come first, the budget is never exceeded, and history follows renamed files</td></tr>
+<tr><td>Edits and review</td><td>Edits stay in memory, unclear edits are refused, and each part can be accepted on its own</td></tr>
+<tr><td>Safe copy and gate</td><td>Tests run on the copy, and the real file is left alone</td></tr>
+<tr><td>Model Relay</td><td>It falls back after retries, waits for limits and skips a model that has just failed</td></tr>
+<tr><td>Security</td><td>Links cannot escape the project, commands cannot be chained, and keys stay hidden</td></tr>
+<tr><td>Weak models</td><td>An edit is still recovered when a small model writes it as plain text</td></tr></tbody></table>
+<div class="note"><b>What is not tested yet.</b> The recorded runs use the same agent, tools and relay as the editor, but they accept changes automatically from a terminal. Accepting a change has been tried on our preview page, which uses sample data. The Accept, Reject, Apply and Undo buttons still need a full test by hand in the real editor.</div>
+
+<h2 data-n>Contest requirements</h2>
+<table><thead><tr><th>Requirement</th><th>How Cartograph meets it</th><th style="width:25%">Status</th></tr></thead><tbody>
+<tr><td>Inline edit</td><td>Shortcut, before-and-after view, accept or reject each part</td><td>Built; run from a terminal</td></tr>
+<tr><td>Agent mode</td><td>Finds and edits three files that nobody named</td><td>Built and recorded</td></tr>
+<tr><td>Choosing context</td><td>@ mentions, automatic search and a visible budget</td><td>Built and recorded</td></tr>
+<tr><td>Review and undo</td><td>Nothing is saved without approval; one undo step</td><td>Built; buttons need a hand test</td></tr>
+<tr><td>Streaming and cancel</td><td>Text appears live; Esc drops all edits</td><td>Built; not in the video</td></tr>
+<tr><td>Model failure</td><td>Automatic move to a second model</td><td>Built and recorded</td></tr>
+<tr><td>Runs on TrueForge</td><td>All model calls go through TrueForge on your computer</td><td>Done</td></tr>
+<tr><td>No keys in the code</td><td>Keys stay in a private file; the project holds only an example</td><td>Done</td></tr></tbody></table>
+
+<h2 data-n>Set up and use</h2>
+<p>You need Node 22.14 or newer, VS Code 1.95 or newer, git, Python 3 and a key for at least one AI model. A local model in Ollama also works.</p>
+<p><b>1. Get the code and build it.</b></p>
+<pre>git clone https://github.com/SDP42/tech-foundry-outliers.git
+cd tech-foundry-outliers && npm install && npm run build</pre>
+<p><b>2. Start TrueForge</b> and leave it running.</p>
+<pre>./scripts/start-trueforge.sh</pre>
+<p><b>3. Add your key.</b> In a second terminal, in the same folder, copy the example file. Then open the copy, add your key and put your models in order.</p>
+<pre>mkdir -p ~/.cartograph && cp cartograph.config.example.json ~/.cartograph/config.json</pre>
+<p><b>4. Get Flask,</b> the project used in the three tasks.</p>
+<pre>git clone https://github.com/pallets/flask.git ~/flask
+git -C ~/flask checkout 3.1.3
+(cd ~/flask && python3 -m venv .venv && .venv/bin/pip install -e . 'pytest<9')</pre>
+<p><b>5. Open it with Cartograph.</b></p>
+<pre>code --extensionDevelopmentPath="$PWD/extension" ~/flask</pre>
+<table><thead><tr><th>Action</th><th>Mac</th><th>Windows or Linux</th></tr></thead><tbody>
+<tr><td>Edit the selected code</td><td>Cmd + Shift + I</td><td>Ctrl + Shift + I</td></tr>
+<tr><td>Apply the accepted parts</td><td>Cmd + Shift + Enter</td><td>Ctrl + Shift + Enter</td></tr>
+<tr><td>Discard the proposal</td><td>Cmd + Shift + Delete</td><td>Ctrl + Shift + Backspace</td></tr>
+<tr><td>Stop the agent</td><td>Esc</td><td>Esc</td></tr></tbody></table>
+
+<h2 data-n>What is in the project</h2>
+<p>The extension is written in TypeScript, in about 3,200 lines. We started from an empty folder and released it under the MIT licence.</p>
+<table><thead><tr><th style="width:24%">Folder</th><th>What it holds</th></tr></thead><tbody>
+<tr><td><code>agent/</code></td><td>The two agent definitions that are loaded into TrueForge: one for inline edits, one for agent mode</td></tr>
+<tr><td><code>extension/</code></td><td>The VS Code extension: map, tools, safe copy, review, relay and panel, with its tests</td></tr>
+<tr><td><code>site/</code></td><td>The website, with a 3D map of Flask built from real Repo Atlas data. The map in the background of this report comes from it.</td></tr>
+<tr><td><code>video/</code></td><td>The script and tools that make our 2 minute 26 second video</td></tr>
+<tr><td><code>docs/</code></td><td>The design notes, the contest write-up and this report</td></tr></tbody></table>
+<p>The main tools were Node, esbuild, the TrueForge and MCP software kits, React, Vite and three.js. We used Claude Code, an AI assistant, for help with code, debugging and documents. The video's voice was made with Gemini text to speech.</p>
+
+<h2 data-n>Limits and next steps</h2>
+<ul>
+<li><b>Free plans are slow.</b> Limits per minute can stretch a short task to several minutes. The relay waits or switches, but it cannot remove the limit.</li>
+<li><b>Wording still matters.</b> The ranking uses words, names and history. It does not yet compare meaning, so a request with very different words can rank the files in a different order.</li>
+<li><b>Python is understood best.</b> Other languages get a simpler outline, and the automatic test gate works only for Python tests.</li>
+<li><b>Very large projects will be slower.</b> The whole project is copied for each test run. That is fine for Flask, but not for a huge codebase.</li>
+<li><b>Some Groq models do not work through TrueForge.</b> Groq rejects one field that is sent back to it. We found the cause and plan to offer a fix to TrueForge.</li></ul>
+<p>We would first finish the hand test in the editor and record it. Then we would add three checks to the review: a warning when the agent edits a file outside its plan, a warning when it uses a function that does not exist, and a list of the places that call a changed function. After that we would offer Cartograph in the VS Code Marketplace.</p>
+
+<h2 data-n>Words used in this report</h2>
+<table><thead><tr><th style="width:24%">Word</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Agent</td><td>An AI model that can use tools and take several steps to finish a task</td></tr>
+<tr><td>Commit</td><td>One saved change in a project's git history</td></tr>
+<tr><td>Context window</td><td>The most text a model can read at one time</td></tr>
+<tr><td>Flask</td><td>A popular open source tool for building websites in Python</td></tr>
+<tr><td>Harness</td><td>The program that runs a model in a loop and carries out its tool calls</td></tr>
+<tr><td>Hunk</td><td>One small part of a change that can be accepted or rejected alone</td></tr>
+<tr><td>MCP</td><td>Model Context Protocol, a standard way to give tools to an AI model</td></tr>
+<tr><td>Token</td><td>A small piece of text, about four letters, used to measure reading and cost</td></tr></tbody></table>
+
+<h2 data-n>Sources</h2>
+<p>[1] TrueFoundry website: <a href="https://www.truefoundry.com/">www.truefoundry.com</a>, read on 20 December 2026.</p>
+<p>[2] Shubham Agarwal, "Introducing TrueForge: the open-source agent harness we run in production", TrueFoundry blog, 18 August 2026: <a href="https://www.truefoundry.com/blog/engineering/trueforge-open-source-agent-harness">truefoundry.com/blog/engineering/trueforge-open-source-agent-harness</a>.</p>
+<p>[3] Flask 3.1.3 source code: <a href="https://github.com/pallets/flask">github.com/pallets/flask</a>. All other numbers were measured by us on this version and can be repeated with the tools in our repository.</p>
+<script>
+const toc=document.getElementById('toc');const P=window.PAGES||{};
+document.querySelectorAll('h2[data-n]').forEach((h,i)=>{const n=i+1,t=h.textContent;h.id='s'+n;h.innerHTML='<span>'+n+'</span>'+t;
+toc.insertAdjacentHTML('beforeend',`<li><b>${n}</b><a href="#s${n}">${t}</a><i></i>${P[n]||'00'}</li>`)});
+</script></body></html>
