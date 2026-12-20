@@ -13,7 +13,7 @@ import { markReviewed } from './reviewed';
 import { partialStringField, proposalFromText } from './partialJson';
 import { buildInlineMessage } from './prompt';
 import { pickInstruction } from '../demo';
-import { runInShadow, pytestSummary } from '../changeset/shadow';
+import { runInShadow, pytestSummary, shellQuote } from '../changeset/shadow';
 
 /**
  * Task A: select → ⌘⇧I → instruction → streamed diff in the editor → per-hunk accept/reject.
@@ -163,7 +163,7 @@ export class InlineController {
     const names = this.atlas.symbolsIn(rel, review.region.start + 1, review.region.end).map(n => n.split('.').pop()!).filter(n => /^\w+$/.test(n));
     const python = vscode.workspace.getConfiguration('cartograph').get<string>('pythonCommand', 'python3');
     const filter = names.length ? ` -k "${names.join(' or ')}"` : '';
-    const cmd = `${python} -m pytest ${tests.join(' ')} -q -p no:cacheprovider${filter}`;
+    const cmd = `${python} -m pytest ${tests.map(t => shellQuote(`./${t}`)).join(' ')} -q -p no:cacheprovider${filter}`;
     review.verdict = { state: 'running', text: `Running ${path.basename(tests[0])}${filter ? ` (${names.join(', ')})` : ''} in shadow…` };
     this.hub.changed(review);
     const r = await runInShadow(this.root, [{ path: rel, content: review.proposedText() }], cmd, { timeoutMs: 90_000 });

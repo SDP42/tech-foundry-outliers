@@ -8,14 +8,12 @@ import { ModelRelay, RelayExhaustedError } from '../trueforge/relay';
 import type { PendingCall } from '../trueforge/turnRunner';
 import type { AgentFile } from '../trueforge/bootstrap';
 import { runAgentTask } from './task';
+import { isAutoAllowed } from './policy';
 import { verifyChangeset, gateRefusal } from './verify';
 import type { Atlas } from '../atlas/atlas';
 import type { ReviewHub, ChangesetReview } from '../inline/review';
 import type { TrueForgeRest } from '../trueforge/rest';
 import type { HostToPanel } from '../views/protocol';
-
-/** Commands safe to run without asking (they execute in the shadow copy, never on real files). */
-const AUTO_ALLOW = /^\s*(python3?|pytest|flask|ls|cat|git (status|diff|log))\b/;
 
 type Decision = { allow: boolean; reason?: string };
 
@@ -131,7 +129,7 @@ export class AgentController {
   /** Approval policy: shadow commands on the allow-list pass; everything else asks the user. */
   private async decide(call: PendingCall): Promise<Decision> {
     const args = (call.args ?? {}) as Record<string, string>;
-    if (call.toolName === 'run_command' && AUTO_ALLOW.test(args.command ?? '')) return { allow: true };
+    if (call.toolName === 'run_command' && isAutoAllowed(args.command ?? '')) return { allow: true };
 
     const files = call.toolName === 'submit_changeset' ? summarize(this.overlay) : undefined;
     const summary = call.toolName === 'submit_changeset' ? (args.summary ?? 'Review the proposed changes')

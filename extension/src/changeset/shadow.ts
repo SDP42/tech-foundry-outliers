@@ -3,6 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
 import { listFiles } from '../atlas/git';
+import { isSecretFile, withoutSecrets } from './secrets';
 
 export interface ShadowResult {
   command: string;
@@ -27,7 +28,11 @@ export async function runInShadow(
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cartograph-shadow-'));
   try {
     const files = (await listFiles(root)) ?? [];
+    const realRoot = await fs.realpath(root);
     await Promise.all(files.map(async f => {
+      // Never copy in key files, or files a symlink pulls from outside the workspace.
+      const real = await fs.realpath(path.join(root, f)).catch(() => null);
+      if (!real?.startsWith(realRoot + path.sep) || await isSecretFile(root, f)) return;
       const dst = path.join(dir, f);
       await fs.mkdir(path.dirname(dst), { recursive: true });
       await fs.copyFile(path.join(root, f), dst).catch(() => undefined);
@@ -38,7 +43,7 @@ export async function runInShadow(
       else { await fs.mkdir(path.dirname(dst), { recursive: true }); await fs.writeFile(dst, e.content); }
     }
 
-    const env: NodeJS.ProcessEnv = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', NO_COLOR: '1' };
+    const env: NodeJS.ProcessEnv = { ...withoutSecrets(process.env), PYTHONDONTWRITEBYTECODE: '1', NO_COLOR: '1' };
     const src = path.join(dir, 'src');
     if (await fs.stat(src).then(s => s.isDirectory(), () => false)) env.PYTHONPATH = [src, env.PYTHONPATH].filter(Boolean).join(path.delimiter);
 
@@ -64,6 +69,16 @@ export async function runInShadow(
 function tail(s: string, lines: number): string {
   const all = s.trimEnd().split('\n');
   return (all.length > lines ? [`… ${all.length - lines} earlier lines`, ...all.slice(-lines)] : all).join('\n');
+}
+
+/** Quotes one argument for the shell `runInShadow` uses. File names come from the agent, so they are untrusted. */
+export function shellQuote(arg: string): string {
+  if (/^[\w./@+-]+$/.test(arg)) return arg;
+  if (process.platform === 'win32') {
+    if (/["%!\r\n]/.test(arg)) throw new Error(`Unsafe file name: ${arg}`);
+    return `"${arg}"`;
+  }
+  return `'${arg.replace(/'/g, `'\\''`)}'`;
 }
 
 /** One-line summary of a pytest run, e.g. "5 passed" or "2 failed, 3 passed". */

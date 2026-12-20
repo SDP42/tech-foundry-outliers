@@ -1,5 +1,6 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import { isSecretFile } from './secrets';
 
 /**
  * In-memory overlay of proposed file contents. Agent writes land here, never on disk.
@@ -17,18 +18,37 @@ export class Overlay {
     if (abs !== this.root && !abs.startsWith(this.root + path.sep)) {
       throw new Error(`Path escapes the workspace: ${p}`);
     }
+    if (path.relative(this.root, abs).split(path.sep).some(s => s.toLowerCase() === '.git')) {
+      throw new Error(`Git's internal files are off limits: ${p}`);
+    }
+    return abs;
+  }
+
+  /** `resolve` plus symlinks: a link inside the workspace must not lead out of it. */
+  async resolveReal(p: string): Promise<string> {
+    const abs = this.resolve(p);
+    const root = await fs.realpath(this.root);
+    // A new file does not exist yet, so check its nearest existing ancestor.
+    for (let probe = abs; ; probe = path.dirname(probe)) {
+      const entry = await fs.lstat(probe).catch(() => null);
+      if (!entry) { if (probe === this.root) break; continue; }
+      const real = await fs.realpath(probe).catch(() => null); // null: dangling link
+      if (real === null || (real !== root && !real.startsWith(root + path.sep))) throw new Error(`Path escapes the workspace: ${p}`);
+      break;
+    }
+    if (await isSecretFile(this.root, path.relative(this.root, abs))) throw new Error(`${p} may hold API keys, so the agent cannot open it.`);
     return abs;
   }
 
   async read(p: string): Promise<string> {
-    const abs = this.resolve(p);
+    const abs = await this.resolveReal(p);
     const staged = this.files.get(abs);
     if (staged !== undefined) return staged;
     return fs.readFile(abs, 'utf8');
   }
 
   async write(p: string, content: string): Promise<void> {
-    const abs = this.resolve(p);
+    const abs = await this.resolveReal(p);
     if (!this.originals.has(abs)) {
       this.originals.set(abs, await fs.readFile(abs, 'utf8').catch(() => null));
     }

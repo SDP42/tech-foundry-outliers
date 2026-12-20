@@ -105,7 +105,7 @@ export function createEditorTools(root: string, overlay: Overlay, atlas: Atlas, 
     async coChangedFiles({ path: p }) { ensureAtlas(); return atlas.coChanged(p); },
 
     async listDir({ path: p }) {
-      const entries = await fs.readdir(overlay.resolve(p), { withFileTypes: true });
+      const entries = await fs.readdir(await overlay.resolveReal(p), { withFileTypes: true });
       return entries.filter(e => !e.name.startsWith('.')).map(e => (e.isDirectory() ? `${e.name}/` : e.name)).sort().join('\n');
     },
 

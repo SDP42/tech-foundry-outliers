@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import type { Overlay } from '../changeset/overlay';
 import type { Atlas } from '../atlas/atlas';
-import { runInShadow, pytestSummary } from '../changeset/shadow';
+import { runInShadow, pytestSummary, shellQuote } from '../changeset/shadow';
 
 export interface GateResult { ok: boolean; ran: boolean; summary: string; output: string; command?: string }
 
@@ -21,7 +21,7 @@ export async function verifyChangeset(root: string, overlay: Overlay, atlas: Atl
   }
   if (!tests.size) return { ok: true, ran: false, summary: 'no related Python tests', output: '' };
 
-  const command = `${python} -m pytest ${[...tests].join(' ')} -q -p no:cacheprovider -x`;
+  const command = `${python} -m pytest ${[...tests].map(t => shellQuote(`./${t}`)).join(' ')} -q -p no:cacheprovider -x`;
   const r = await runInShadow(root, changed.map(f => ({ path: f.path, content: f.after })), command, { timeoutMs: 180_000 });
   const summary = pytestSummary(r.output) ?? (r.timedOut ? 'timed out' : `exit ${r.exitCode}`);
   return { ok: r.exitCode === 0, ran: true, summary: `${[...tests].map(t => path.basename(t)).join(', ')}: ${summary}`, output: r.output, command };
