@@ -1,183 +1,146 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cartograph — the coding agent that shows its map</title>
-  <meta name="description" content="A VS Code coding agent on TrueForge that maps your repo before it touches it, shows exactly what it read and why, and never writes to disk without you." />
-  <meta name="theme-color" content="#07090b" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-  <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartograph: the coding agent that shows its map</title>
+  <meta name="description" content="A VS Code coding agent on TrueForge. It maps your repository, shows which files it read and why, and writes nothing until you approve it.">
+  <meta name="theme-color" content="#f4f1e8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2410c' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Fixed WebGL stage: one 3D terrain that the whole page flies over -->
-  <canvas id="stage" aria-hidden="true"></canvas>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-
-  <!-- Screen-space labels that track 3D pins -->
-  <div id="pin-labels" aria-hidden="true">
-    <div class="pin-label" data-pin="0"><b>src/flask/cli.py</b><span>symbol · bm25</span></div>
-    <div class="pin-label" data-pin="1"><b>tests/test_cli.py</b><span>test-pair · co-change .27</span></div>
-    <div class="pin-label" data-pin="2"><b>docs/cli.rst</b><span>doc-pair · co-change .11</span></div>
-  </div>
-
-  <div class="loader" id="loader"><span class="loader-mark">◈</span><span class="loader-text">surveying terrain</span><i class="loader-bar"><i></i></i></div>
+  <a class="skip" href="#main">Skip to content</a>
 
   <header class="nav">
-    <a class="brand" href="#top"><span class="mark">◈</span> Cartograph</a>
-    <nav>
-      <a href="#atlas">Atlas</a>
-      <a href="#ledger">Ledger</a>
-      <a href="#changeset">Changeset</a>
-      <a href="#relay">Relay</a>
-      <a class="btn small" href="https://github.com/SDP42/tech-foundry-outliers">GitHub ↗</a>
-    </nav>
+    <div class="wrap">
+      <a class="brand" href="#main">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>
+        Cartograph
+      </a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#review">Review</a>
+        <a href="#tasks">Results</a>
+        <a href="#start">Set up</a>
+      </nav>
+      <a class="btn small" href="https://github.com/SDP42/tech-foundry-outliers">GitHub</a>
+    </div>
   </header>
 
-  <main id="top">
-    <!-- 1 · HERO -->
-    <section class="hero panel">
-      <p class="coords reveal">N 19.1334° · E 72.9133° &nbsp;/&nbsp; TrueForge Forge-a-thon · Team Outliers</p>
-      <h1 class="split">The coding agent<br />that <em>shows its map.</em></h1>
-      <p class="lede reveal">Cartograph maps your repository before it touches it, shows every file it read and <strong>why</strong>, stages each edit in a shadow overlay, and keeps working when the model behind it fails.</p>
-      <div class="cta reveal">
-        <a class="btn" href="https://github.com/SDP42/tech-foundry-outliers#setup-from-a-clean-clone">Get started</a>
-        <a class="btn ghost" href="#atlas">Fly the map ↓</a>
+  <main id="main">
+    <section class="hero">
+      <canvas id="contours" aria-hidden="true"></canvas>
+      <div class="wrap hero-grid">
+        <div>
+          <h1>The coding agent that shows its map.</h1>
+          <p class="lede">Cartograph works inside VS Code. It finds the files a change needs, tells you why it picked each one, and writes nothing until you approve it.</p>
+          <div class="cta">
+            <a class="btn" href="#start">Set it up</a>
+            <a class="btn plain" href="#tasks">See the results</a>
+          </div>
+        </div>
+
+        <figure class="window">
+          <div class="bar"><span>Context Ledger</span><span class="mono">3,990 / 4,000 tokens</span></div>
+          <p class="ask">“Add a new built-in CLI command <b>flask config</b>…”</p>
+          <ul class="ledger">
+            <li><span class="mono">tests/test_cli.py</span><span class="why">matches your words · usually changes with cli.py · tests it</span></li>
+            <li><span class="mono">src/flask/cli.py</span><span class="why">matches your words · defines the commands</span></li>
+            <li><span class="mono">docs/cli.rst</span><span class="why">matches your words · usually changes with cli.py · documents it</span></li>
+          </ul>
+          <figcaption>The top three files from a real run on Flask. The request named none of them.</figcaption>
+        </figure>
       </div>
-      <div class="scroll-cue reveal"><i></i><span>scroll to survey</span></div>
     </section>
 
-    <!-- 2 · ATLAS: pinned scroll story; the camera flies to each pin -->
-    <section id="atlas" class="story">
-      <div class="story-sticky">
-        <div class="story-steps">
-          <article class="step" data-step="0">
-            <span class="kicker">01 · The request</span>
-            <h2>“Add a <code>flask config</code> command.”</h2>
-            <p>No file named. 17,000 lines of Python. Bigger than the context window. Most agents start guessing here.</p>
+    <section id="how" class="wrap">
+      <h2>From one request to a tested change</h2>
+      <ol class="steps">
+        <li><h3>Map</h3><p>The Repo Atlas indexes every function and 4,000 commits of git history. Flask takes about 0.4 seconds.</p></li>
+        <li><h3>Choose</h3><p>Only the most useful code goes to the model, inside a fixed token budget. The ledger lists each file, its reason and its cost.</p></li>
+        <li><h3>Edit</h3><p>The agent declares a plan, then edits a copy held in memory. Your files stay as they are.</p></li>
+        <li><h3>Test</h3><p>Related tests run on a separate copy of the repo. If they fail, the agent gets the output and has to fix it first.</p></li>
+        <li><h3>Review</h3><p>You accept or reject each part of the diff. Everything you accept is applied as one step you can undo.</p></li>
+      </ol>
+    </section>
+
+    <section id="review" class="band">
+      <div class="wrap two">
+        <div>
+          <h2>You decide what lands</h2>
+          <p>Try it: accept or reject each part of this change, then apply it. These lines come from a real Cartograph run.</p>
+          <p class="status" id="review-status" role="status">3 of 3 parts will be applied.</p>
+          <div class="cta">
+            <button class="btn" id="apply" type="button">Apply</button>
+            <button class="btn plain" id="undo" type="button" disabled>Undo</button>
+          </div>
+        </div>
+        <div class="hunks" id="hunks">
+          <article class="hunk">
+            <header><span class="mono">src/flask/cli.py</span><button type="button" aria-pressed="true">Accepted</button></header>
+            <pre tabindex="0" aria-label="Change to cli.py"><code>+ @click.command("config", short_help="Show the app's configuration.")
++ @with_appcontext
++ def config_command() -> None:</code></pre>
           </article>
-          <article class="step" data-step="1">
-            <span class="kicker">02 · Repo Atlas</span>
-            <h2>Every symbol, mapped.</h2>
-            <p>Symbols, imports and BM25 over every function, built offline in seconds. The first pin drops on <code>cli.py</code>.</p>
+          <article class="hunk">
+            <header><span class="mono">tests/test_cli.py</span><button type="button" aria-pressed="true">Accepted</button></header>
+            <pre tabindex="0" aria-label="Change to test_cli.py"><code>+ data = json.loads(result.output)
++ assert data["SECRET_KEY"] == "***"
++ assert data["NON_SENSITIVE"] == "hello"</code></pre>
           </article>
-          <article class="step" data-step="2">
-            <span class="kicker">03 · Git co-change</span>
-            <h2>The files humans edit together.</h2>
-            <p>Across 179 commits, <code>test_cli.py</code> and <code>cli.rst</code> rank #2 and #4 among the files that change alongside <code>cli.py</code>. Those are the files you never had to name.</p>
-          </article>
-          <article class="step" data-step="3">
-            <span class="kicker">04 · The route</span>
-            <h2>Three files. One plan.</h2>
-            <p>Scout subagents confirm each pin in parallel. The agent declares its route before it writes a line.</p>
+          <article class="hunk">
+            <header><span class="mono">docs/cli.rst</span><button type="button" aria-pressed="true">Accepted</button></header>
+            <pre tabindex="0" aria-label="Change to cli.rst"><code>+ Show Configuration
++ ------------------
++ To print the loaded application's configuration as JSON…</code></pre>
           </article>
         </div>
-        <div class="story-progress"><i></i></div>
       </div>
     </section>
 
-    <!-- 3 · LEDGER -->
-    <section id="ledger" class="panel split-layout">
-      <div class="copy">
-        <span class="kicker reveal">Context Ledger</span>
-        <h2 class="reveal">You see exactly<br />what the model sees.</h2>
-        <p class="reveal">Each item carries its reason and its token cost, plus the near misses it left out. Full bodies, signatures or one-line stubs fit 40 files of awareness into a 12k budget.</p>
-      </div>
-      <div class="glass ledger tilt" role="figure" aria-label="Context ledger example">
-        <div class="ledger-head"><span>context_pack</span><span class="mono"><b class="count" data-to="9840">0</b> / 12,000 tok</span></div>
-        <div class="bar"><i></i></div>
-        <ul>
-          <li><span class="mono">src/flask/cli.py</span><span class="chips"><b>symbol</b><b>bm25</b></span><span class="mono t">4,120</span></li>
-          <li><span class="mono">tests/test_cli.py</span><span class="chips"><b>test-pair</b><b>co-change .27</b></span><span class="mono t">2,960</span></li>
-          <li><span class="mono">docs/cli.rst</span><span class="chips"><b>doc-pair</b><b>co-change .11</b></span><span class="mono t">1,880</span></li>
-          <li class="stub"><span class="mono">src/flask/config.py</span><span class="chips"><b>signature</b></span><span class="mono t">540</span></li>
-          <li class="out"><span class="mono">src/flask/app.py</span><span class="chips"><b>near miss</b></span><span class="mono t">—</span></li>
-        </ul>
+    <section id="tasks" class="wrap">
+      <h2>Results on Flask 3.1.3</h2>
+      <p class="intro">The three Forge-a-thon tasks, run on 20 December 2026 with Gemini 2.5 models.</p>
+      <div class="results">
+        <article>
+          <h3>Inline edit</h3>
+          <p>Select a function and describe the change. The edit is limited to your selection.</p>
+          <dl><div><dt>Proposal ready in</dt><dd>2.4 s</dd></div><div><dt>Check</dt><dd class="mono">FLASK_DEBUG=off → False</dd></div></dl>
+        </article>
+        <article>
+          <h3>Agent mode</h3>
+          <p>One request adds a command, its test and its documentation, with no files named.</p>
+          <dl><div><dt>Files found and edited</dt><dd>3</dd></div><div><dt>Check</dt><dd class="mono">56 passed, 3 skipped</dd></div></dl>
+        </article>
+        <article>
+          <h3>Model failure</h3>
+          <p>The main model gets an invalid key. Cartograph retries, then moves to the next model by itself.</p>
+          <dl><div><dt>Action needed from you</dt><dd>None</dd></div><div><dt>Check</dt><dd class="mono">git status: clean</dd></div></dl>
+        </article>
       </div>
     </section>
 
-    <!-- 4 · CHANGESET -->
-    <section id="changeset" class="panel split-layout reverse">
-      <div class="copy">
-        <span class="kicker reveal">Shadow changeset</span>
-        <h2 class="reveal">Nothing hits disk<br />until you say so.</h2>
-        <p class="reveal">Edits land in an overlay. Tests run in a shadow copy. You accept or reject each hunk, and the whole change applies as one undoable step.</p>
-      </div>
-      <div class="hunks" role="figure" aria-label="Per-hunk review example">
-        <div class="glass hunk" data-verdict="accept">
-          <div class="hunk-head"><span class="mono">src/flask/cli.py</span><span class="verdict"></span></div>
-          <pre><span class="add">+@click.command("config")</span>
-<span class="add">+@with_appcontext</span>
-<span class="add">+def config_command() -> None:</span>
-<span class="add">+    """Show the app config as JSON."""</span></pre>
+    <section id="start" class="band">
+      <div class="wrap two">
+        <div>
+          <h2>Set it up</h2>
+          <p>You need Node 22.14 or newer, VS Code, git and Python 3. You also need a key for one model, or a local model running in Ollama.</p>
+          <p>The <a href="https://github.com/SDP42/tech-foundry-outliers#setup-from-a-clean-clone">README</a> covers model keys and opening the extension.</p>
         </div>
-        <div class="glass hunk" data-verdict="accept">
-          <div class="hunk-head"><span class="mono">tests/test_cli.py</span><span class="verdict"></span></div>
-          <pre><span class="add">+def test_config_masks_secrets(runner):</span>
-<span class="add">+    result = runner.invoke(args=["config"])</span>
-<span class="add">+    assert '"SECRET_KEY": "***"' in result.output</span></pre>
-        </div>
-        <div class="glass hunk" data-verdict="reject">
-          <div class="hunk-head"><span class="mono">CHANGES.rst</span><span class="verdict"></span></div>
-          <pre><span class="del">-Unreleased</span>
-<span class="add">+Version 3.2.0</span></pre>
-        </div>
-        <div class="shadow-badge glass"><span class="dot"></span> verified in shadow · <span class="mono">pytest tests/test_cli.py -q</span> ✓</div>
+        <ol class="commands">
+          <li><span>Get the code</span><div><code>git clone https://github.com/SDP42/tech-foundry-outliers.git</code><button type="button">Copy</button></div></li>
+          <li><span>Install and build</span><div><code>cd tech-foundry-outliers &amp;&amp; npm install &amp;&amp; npm run build</code><button type="button">Copy</button></div></li>
+          <li><span>Start TrueForge</span><div><code>./scripts/start-trueforge.sh</code><button type="button">Copy</button></div></li>
+        </ol>
       </div>
-    </section>
-
-    <!-- 5 · RELAY -->
-    <section id="relay" class="panel">
-      <div class="center-copy">
-        <span class="kicker reveal">Model relay</span>
-        <h2 class="reveal">The model fails.<br />The work doesn't.</h2>
-        <p class="reveal">A watchdog, one retry with backoff, then an automatic hand-off to the next configured model. Your workspace stays exactly as it was.</p>
-      </div>
-      <div class="relay glass" role="figure" aria-label="Model relay example">
-        <svg viewBox="0 0 900 180" class="relay-svg" preserveAspectRatio="none">
-          <path id="relay-path" d="M60 90 C 220 90, 260 30, 450 30 S 680 90, 840 90" />
-          <path id="relay-path-2" d="M60 90 C 220 90, 260 150, 450 150 S 680 90, 840 90" />
-          <circle class="packet" r="7" />
-        </svg>
-        <div class="relay-node n-editor">VS Code</div>
-        <div class="relay-node n-primary"><b>primary</b><span>invalid key</span></div>
-        <div class="relay-node n-fallback"><b>fallback</b><span>llama3.1 · local</span></div>
-        <div class="relay-node n-done">diff ready</div>
-        <div class="relay-log mono"><span>✕ primary 401 · retry 0.8s</span><span>⇄ relayed to fallback in 1.4s</span><span>✓ git status: clean</span></div>
-      </div>
-    </section>
-
-    <!-- 6 · PROOF -->
-    <section id="tasks" class="panel">
-      <span class="kicker reveal">Proof on pallets/flask 3.1.3</span>
-      <div class="cards">
-        <article class="glass card"><span class="tag">A · Inline</span><h3>Scope-locked edit</h3><p>Select <code>get_debug_flag</code>, press ⌘⇧I, describe the change. The diff streams in. Accept it hunk by hunk.</p><pre>FLASK_DEBUG=off … → False</pre></article>
-        <article class="glass card"><span class="tag">B · Agent</span><h3>Three files, none named</h3><p>Scouts find the command, its test and its docs. Tests pass in the shadow copy before you review anything.</p><pre>pytest tests/test_cli.py -q ✓</pre></article>
-        <article class="glass card"><span class="tag">C · Resilience</span><h3>Primary down, work continues</h3><p>The relay hands off to the fallback model. Nothing half-applied, nothing on disk.</p><pre>git status → clean</pre></article>
-      </div>
-    </section>
-
-    <section class="panel finale">
-      <h2 class="split">Stop guessing.<br /><em>Start surveying.</em></h2>
-      <div class="cta reveal"><a class="btn" href="https://github.com/SDP42/tech-foundry-outliers">View on GitHub</a></div>
     </section>
   </main>
 
-  <footer>
-    <span>Cartograph · MIT · Team Outliers · Techfest 2026-27</span>
-    <span class="mono">built on TrueForge</span>
+  <footer class="wrap">
+    <span>Built by Team Outliers for the TrueFoundry Forge-a-thon, Techfest 2026-27.</span>
+    <span>MIT licence. The agent loop runs on <a href="https://github.com/truefoundry/trueforge">TrueForge</a>.</span>
   </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="main.js"></script>
+  <script src="main.js" defer></script>
 </body>
 </html>
