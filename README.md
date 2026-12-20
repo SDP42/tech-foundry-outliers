@@ -106,6 +106,14 @@ node extension/dist/agent-smoke.js ~/flask "<request>"
 
 `extension/dev/panel-preview.html` previews the panel in a browser with a scripted run.
 
+## Security model
+
+- **Writes:** nothing reaches disk until you apply it. Paths and symlinks that leave the workspace, and anything in `.git`, are refused.
+- **Commands:** only single, simple test and read commands (`pytest`, `flask`, `ls`, `cat`, `git status/diff/log`) run without asking, and only in the shadow copy. Chained commands, substitutions and outside paths need your approval.
+- **Keys:** the agent cannot open `cartograph.config.json` or uncommitted `.env` files, and shadow commands do not inherit credential variables from your environment.
+- **Local server:** the editor MCP server listens on `127.0.0.1` with a random per-launch token.
+- **Limit:** the shadow copy is not a sandbox. Tests the agent writes run with your user's permissions before you review them, so use Cartograph only on folders you trust.
+
 ## Starting point
 
 Built from scratch (no fork). No upstream agent loop is used; the agent loop is TrueForge. Third-party code is used only as npm dependencies.
